@@ -1,4 +1,4 @@
-import os, re, json, requests
+﻿import os, re, json, requests
 from datetime import datetime
 
 TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
@@ -18,7 +18,7 @@ def sync_focus_from_telegram():
     offset = 0
     if os.path.exists(OFFSET_FILE):
         try:
-            offset = json.load(open(OFFSET_FILE)).off.get("offset", 0)
+            offset = json.load(open(OFFSET_FILE)).get("offset", 0)
         except Exception:
             offset = 0
     resp = requests.get(f"https://api.telegram.org/bot{TOKEN}/getUpdates", params={"offset": offset, "timeout": 5}, timeout=20).json()
@@ -64,3 +64,4 @@ def sync_focus_from_telegram():
 
 if __name__ == "__main__":
     sync_focus_from_telegram()
+
