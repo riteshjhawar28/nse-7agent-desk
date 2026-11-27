@@ -141,3 +141,11 @@ def build_best_spread(symbol: str, spot: float, direction: str, max_capital: flo
             })
 
     return best[1] if best else None
+def build_spread_under_30k(symbol: str, spot: float, direction: str, max_capital: float = 30000.0, max_sl: float = 1000.0):
+    res = build_best_spread(symbol, spot, direction, max_capital=max_capital, max_sl=max_sl)
+    if not res:
+        return None
+    res["buy_leg"] = f"{res['buy_strike']} {res['opt_type']}"
+    res["sell_leg"] = f"{res['sell_strike']} {res['opt_type']}"
+    res["expiry"] = res["strategy"].split("(")[-1].rstrip(")")
+    return res
