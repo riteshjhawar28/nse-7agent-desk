@@ -9,6 +9,7 @@ from pattern_engine import extract_indicators
 from build_spread import build_spread_under_30k
 from monitor_trades import check_once
 from agent8_institutional_flow import run_institutional_flow
+from desk_control import is_desk_paused, check_telegram_commands
 
 ALERTED_FILE = "state/alerted_today.json"
 
@@ -55,31 +56,31 @@ def run_hunt():
 
         if sp.get("within_30k_budget") and sp.get("buy_strike") and sp.get("sell_strike"):
             msg = (
-                f"🚨 *ALL CONDITIONS SATISFIED — SPREAD ALERT*\n"
-                f"• *Stock:* `{sym}` ({bias} @ ₹{ind['close']})\n"
-                f"• *Trigger:* `{setup_labels}`\n"
-                f"• *Confirmations:* `EMA9 {ind['ema9']} / EMA21 {ind['ema21']} | VWAP {ind['vwap']} | Vol {ind['vol_ratio']}x`\n"
-                f"• *Spot SL / 1.5R Target:* `₹{ind['spot_sl']}` / `₹{ind['spot_target_1_5r']}`\n"
-                f"• *Strategy:* `{sp['strategy']}` ({sp['expiry']})\n"
-                f"• *1️⃣ BUY First:* `{sp['buy_strike']} @ ₹{sp['buy_premium']}`\n"
-                f"• *2️⃣ SELL Second:* `{sp['sell_strike']} @ ₹{sp['sell_premium']}`\n"
-                f"• *Lot:* `{sp['lot_size']}` | *Net Debit:* `₹{sp['net_debit_per_share']}`\n"
-                f"• *Est. Capital:* `₹{sp['est_total_capital_inr']}` (<= ₹30,000)\n"
-                f"• *Exit Debit for ₹1,000 SL:* `₹{sp['exit_spread_debit_for_1000_sl']}`\n"
-                f"• *Max Profit:* `+₹{sp['max_profit_inr']}`"
+                f"ðŸš¨ *ALL CONDITIONS SATISFIED â€” SPREAD ALERT*\n"
+                f"â€¢ *Stock:* `{sym}` ({bias} @ â‚¹{ind['close']})\n"
+                f"â€¢ *Trigger:* `{setup_labels}`\n"
+                f"â€¢ *Confirmations:* `EMA9 {ind['ema9']} / EMA21 {ind['ema21']} | VWAP {ind['vwap']} | Vol {ind['vol_ratio']}x`\n"
+                f"â€¢ *Spot SL / 1.5R Target:* `â‚¹{ind['spot_sl']}` / `â‚¹{ind['spot_target_1_5r']}`\n"
+                f"â€¢ *Strategy:* `{sp['strategy']}` ({sp['expiry']})\n"
+                f"â€¢ *1ï¸âƒ£ BUY First:* `{sp['buy_strike']} @ â‚¹{sp['buy_premium']}`\n"
+                f"â€¢ *2ï¸âƒ£ SELL Second:* `{sp['sell_strike']} @ â‚¹{sp['sell_premium']}`\n"
+                f"â€¢ *Lot:* `{sp['lot_size']}` | *Net Debit:* `â‚¹{sp['net_debit_per_share']}`\n"
+                f"â€¢ *Est. Capital:* `â‚¹{sp['est_total_capital_inr']}` (<= â‚¹30,000)\n"
+                f"â€¢ *Exit Debit for â‚¹1,000 SL:* `â‚¹{sp['exit_spread_debit_for_1000_sl']}`\n"
+                f"â€¢ *Max Profit:* `+â‚¹{sp['max_profit_inr']}`"
             )
         else:
             single_cap = round(sp.get("buy_premium", 0) * sp.get("lot_size", 1), 2)
             sl_per_share = round(1000.0 / max(sp.get("lot_size", 1), 1), 2)
             opt_sl_px = round(max(sp.get("buy_premium", 0) - sl_per_share, 0.05), 2)
             msg = (
-                f"🚨 *ALL CONDITIONS SATISFIED — BREAKOUT ALERT (NO <=₹30K SPREAD)*\n"
-                f"• *Stock:* `{sym}` ({bias} @ ₹{ind['close']})\n"
-                f"• *Trigger:* `{setup_labels}`\n"
-                f"• *Confirmations:* `EMA9 {ind['ema9']} / EMA21 {ind['ema21']} | VWAP {ind['vwap']} | Vol {ind['vol_ratio']}x`\n"
-                f"• *Spot Entry:* `₹{ind['close']}` | *Spot SL:* `₹{ind['spot_sl']}` | *1.5R Target:* `₹{ind['spot_target_1_5r']}`\n"
-                f"• *ATM Option Ref:* `{sp.get('buy_strike', 'ATM')} @ ₹{sp.get('buy_premium', 0)}` (Lot `{sp.get('lot_size', 1)}` | Cap `₹{single_cap}`)\n"
-                f"• *Option Exit for ₹1,000 Max SL:* `₹{opt_sl_px}`"
+                f"ðŸš¨ *ALL CONDITIONS SATISFIED â€” BREAKOUT ALERT (NO <=â‚¹30K SPREAD)*\n"
+                f"â€¢ *Stock:* `{sym}` ({bias} @ â‚¹{ind['close']})\n"
+                f"â€¢ *Trigger:* `{setup_labels}`\n"
+                f"â€¢ *Confirmations:* `EMA9 {ind['ema9']} / EMA21 {ind['ema21']} | VWAP {ind['vwap']} | Vol {ind['vol_ratio']}x`\n"
+                f"â€¢ *Spot Entry:* `â‚¹{ind['close']}` | *Spot SL:* `â‚¹{ind['spot_sl']}` | *1.5R Target:* `â‚¹{ind['spot_target_1_5r']}`\n"
+                f"â€¢ *ATM Option Ref:* `{sp.get('buy_strike', 'ATM')} @ â‚¹{sp.get('buy_premium', 0)}` (Lot `{sp.get('lot_size', 1)}` | Cap `â‚¹{single_cap}`)\n"
+                f"â€¢ *Option Exit for â‚¹1,000 Max SL:* `â‚¹{opt_sl_px}`"
             )
 
         send_telegram(msg)
@@ -88,11 +89,11 @@ def run_hunt():
 
 def main():
     now_str = datetime.now().strftime("%H:%M")
-    send_telegram(f"🟢 *NSE All-Agent Desk ONLINE* (`{now_str}` IST | Full-Day Hunt 09:15–15:30 + Instant Institutional Radar | Max SL ₹1,000)")
+    send_telegram(f"ðŸŸ¢ *NSE All-Agent Desk ONLINE* (`{now_str}` IST | Full-Day Hunt 09:15â€“15:30 + Instant Institutional Radar | Max SL â‚¹1,000)")
     last_cycle = 0.0
     while True:
         hhmm = datetime.now().strftime("%H:%M")
-        if "09:15" <= hhmm <= "15:30":
+        check_telegram_commands()`r`n        paused, reason = is_desk_paused()`r`n        if paused:`r`n            print(f"[{hhmm}] {reason}...", flush=True)`r`n            time.sleep(20)`r`n            continue`r`n        if "09:15" <= hhmm <= "15:30":
             try:
                 check_once()
             except Exception as e:
@@ -117,7 +118,7 @@ def main():
                     save_alerted(alerted)
                 except Exception as e:
                     print("EOD flow warning:", e)
-            print(f"[{hhmm}] Standby (waiting for 09:15–15:30 IST)...")
+            print(f"[{hhmm}] Standby (waiting for 09:15â€“15:30 IST)...")
             time.sleep(30)
 
 if __name__ == "__main__":

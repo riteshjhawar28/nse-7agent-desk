@@ -3,6 +3,7 @@ from datetime import datetime, timezone, timedelta
 from run_continuous import run_hunt
 from monitor_trades import check_once
 from agent8_institutional_flow import run_institutional_flow
+from desk_control import is_desk_paused
 
 IST = timezone(timedelta(hours=5, minutes=30))
 STATE_FILE = "state/alerted_today.json"
@@ -24,6 +25,11 @@ def main():
     now_ist = datetime.now(IST)
     hhmm = now_ist.strftime("%H:%M")
     state = load_state()
+
+    paused, reason = is_desk_paused()
+    if paused:
+        print(f"[{hhmm} IST] Desk paused: {reason}")
+        return
 
     if state.get("pc_active", False):
         print(f"[{hhmm} IST] PC desk is active today. Skipping cloud cycle.")
