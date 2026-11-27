@@ -1,0 +1,31 @@
+{
+  "timestamp": "2026-11-27 17:43 IST",
+  "fii_dii": {
+    "DII": {
+      "date": "26-Nov-2026",
+      "buy_cr": 24352.87,
+      "sell_cr": 18722.15,
+      "net_cr": 5630.72
+    },
+    "FII": {
+      "date": "26-Nov-2026",
+      "buy_cr": 17879.74,
+      "sell_cr": 12036.41,
+      "net_cr": 5843.33
+    }
+  },
+  "nifty": {
+    "symbol": "NIFTY",
+    "spot": 0.0,
+    "expiry": "",
+    "pcr": 0.0,
+    "regime": "Range / Balanced Flow (0.0% OI) | PCR: 0.0"
+  },
+  "banknifty": {
+    "symbol": "BANKNIFTY",
+    "spot": 0.0,
+    "expiry": "",
+    "pcr": 0.0,
+    "regime": "Range / Balanced Flow (0.0% OI) | PCR: 0.0"
+  }
+}

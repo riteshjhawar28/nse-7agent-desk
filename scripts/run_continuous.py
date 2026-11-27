@@ -8,6 +8,7 @@ from check_traps import analyze_trap
 from pattern_engine import extract_indicators
 from build_spread import build_spread_under_30k
 from monitor_trades import check_once
+from agent8_institutional_flow import run_institutional_flow
 
 ALERTED_FILE = "state/alerted_today.json"
 
@@ -18,18 +19,20 @@ def load_alerted() -> dict:
             d = json.load(f)
         if d.get("date") == today:
             return d
-    return {"date": today, "symbols": []}
+    return {"date": today, "symbols": [], "eod_flow_sent": False}
+
+def save_alerted(d: dict):
+    with open(ALERTED_FILE, "w", encoding="utf-8") as f:
+        json.dump(d, f, indent=2)
 
 def run_hunt():
     hhmm = datetime.now().strftime("%H:%M")
-    nse = None
+    if not ("09:45" <= hhmm <= "11:15"):
+        return
 
-    print(f"[{hhmm}] Scanning F&O universe for all-condition breakouts/breakdowns...")
-    today_picks = [s.strip().upper() for s in get_today_stocks() if s.strip()]
-    universe = run_scan() or []
-    seen = set(today_picks)
-    candidates = [{"symbol": s} for s in today_picks] + [c for c in universe if c.get("symbol") not in seen]
-
+    print(f"[{hhmm}] Scanning 212 F&O stocks for all-condition breakouts/breakdowns...")
+    today_picks = get_today_stocks()
+    candidates = [{"symbol": s} for s in today_picks] if today_picks else run_scan()
     if not candidates:
         return
 
@@ -40,9 +43,9 @@ def run_hunt():
         sym = c["symbol"]
         if sym in alerted["symbols"] or ban_map.get(sym, False):
             continue
-        if analyze_trap(nse, sym).get("verdict") != "CLEAN_BREAKOUT":
+        if analyze_trap(None, sym).get("verdict") != "CLEAN_BREAKOUT":
             continue
-        ind = extract_indicators(nse, sym)
+        ind = extract_indicators(None, sym)
         if not ind.get("all_conditions_met"):
             continue
 
@@ -81,17 +84,16 @@ def run_hunt():
 
         send_telegram(msg)
         alerted["symbols"].append(sym)
-        with open(ALERTED_FILE, "w", encoding="utf-8") as f:
-            json.dump(alerted, f, indent=2)
+        save_alerted(alerted)
 
 def main():
     now_str = datetime.now().strftime("%H:%M")
-    send_telegram(f"🟢 *NSE 8-Agent Desk ONLINE* (Started at `{now_str}` IST | Watchdog 09:15–15:30 | Hunt 09:15–15:30 | Max SL ₹1,000)")
-    print(f"[{now_str}] Desk started. Auto-waiting for 09:15 IST if early, or catching up immediately if >= 09:15 IST...")
+    send_telegram(f"🟢 *NSE All-Agent Desk ONLINE* (Started `{now_str}` IST | 212 F&O + Patterns + Live Institutional Flow | Max SL ₹1,000)")
     last_hunt = 0.0
+    last_flow = 0.0
     while True:
         hhmm = datetime.now().strftime("%H:%M")
-        if "09:15" <= hhmm <= "15:30":
+        if "09:30" <= hhmm <= "15:40":
             try:
                 check_once()
             except Exception as e:
@@ -102,9 +104,23 @@ def main():
                 except Exception as e:
                     print("Hunt warning:", e)
                 last_hunt = time.time()
+            if "09:45" <= hhmm <= "15:15" and (time.time() - last_flow >= 1800):
+                try:
+                    run_institutional_flow(mode="LIVE_30M", send_tg=True)
+                except Exception as e:
+                    print("Institutional flow warning:", e)
+                last_flow = time.time()
             time.sleep(12)
         else:
-            print(f"[{hhmm}] Standby (waiting for 09:15–15:30 IST)...")
+            alerted = load_alerted()
+            if "19:15" <= hhmm <= "19:30" and not alerted.get("eod_flow_sent", False):
+                try:
+                    run_institutional_flow(mode="EOD_FII_DII", send_tg=True)
+                    alerted["eod_flow_sent"] = True
+                    save_alerted(alerted)
+                except Exception as e:
+                    print("EOD flow warning:", e)
+            print(f"[{hhmm}] Standby (waiting for 09:30–15:40 IST)...")
             time.sleep(30)
 
 if __name__ == "__main__":
