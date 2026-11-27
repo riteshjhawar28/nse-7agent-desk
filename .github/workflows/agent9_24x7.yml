@@ -5,6 +5,9 @@ on:
     - cron: '*/5 * * * *'
 permissions:
   contents: write
+concurrency:
+  group: agent9-telegram-lock
+  cancel-in-progress: false
 jobs:
   reply:
     runs-on: ubuntu-latest

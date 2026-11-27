@@ -1,8 +1,10 @@
-import os, re, json, requests, yfinance as yf, pandas as pd, numpy as np
+import os, re, json, html, requests, xml.etree.ElementTree as ET, yfinance as yf, pandas as pd, numpy as np
+from urllib.parse import quote
 from datetime import datetime
 
 TOKEN = os.getenv('TELEGRAM_BOT_TOKEN', '').strip()
 CHAT_ID = str(os.getenv('TELEGRAM_CHAT_ID', '')).strip()
+ALERTS_FILE = 'state/price_alerts.json'
 
 ALIASES = {
     'KALYAN JEWELLERS': 'KALYANKJIL', 'KALYAN': 'KALYANKJIL', 'KALYANKJIL': 'KALYANKJIL',
@@ -25,108 +27,281 @@ ALIASES = {
     'DIXON': 'DIXON', 'POLYCAB': 'POLYCAB', 'KPIT': 'KPITTECH', 'PERSISTENT': 'PERSISTENT'
 }
 
-def send_msg(text):
-    if TOKEN and CHAT_ID:
-        requests.post(f'https://api.telegram.org/bot{TOKEN}/sendMessage', json={'chat_id': CHAT_ID, 'text': text}, timeout=15)
+def send_msg(text, use_html=True):
+    if not (TOKEN and CHAT_ID):
+        return
+    payload = {'chat_id': CHAT_ID, 'text': text[:4000], 'disable_web_page_preview': True}
+    if use_html:
+        payload['parse_mode'] = 'HTML'
+    r = requests.post(f'https://api.telegram.org/bot{TOKEN}/sendMessage', json=payload, timeout=15)
+    if not r.ok and use_html:
+        plain = re.sub(r'<[^>]+>', '', text)
+        requests.post(f'https://api.telegram.org/bot{TOKEN}/sendMessage', json={'chat_id': CHAT_ID, 'text': plain[:4000]}, timeout=15)
+
+def esc(val):
+    return html.escape(str(val))
+
+def nse_session():
+    s = requests.Session()
+    s.headers.update({
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36',
+        'Accept': 'application/json, text/plain, */*',
+        'Referer': 'https://www.nseindia.com/'
+    })
+    try:
+        s.get('https://www.nseindia.com', timeout=6)
+    except Exception:
+        pass
+    return s
 
 def resolve_symbol(query):
     q = re.sub(r'[^A-Za-z0-9 &\-]', '', query).strip().upper()
     if q in ALIASES:
         return ALIASES[q]
     try:
-        s = requests.Session()
-        s.headers.update({'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'})
-        s.get('https://www.nseindia.com', timeout=8)
-        r = s.get('https://www.nseindia.com/api/search/autocomplete', params={'q': q}, timeout=8).json()
+        s = nse_session()
+        r = s.get('https://www.nseindia.com/api/search/autocomplete', params={'q': q}, timeout=6).json()
         for item in r.get('symbols', []):
             sym = item.get('symbol', '').strip().upper()
             if sym and item.get('result_sub_type') == 'equity':
                 return sym
     except Exception:
         pass
-    return q.split()[0]
+    return q.split()[0] if q else 'NIFTY'
 
-def fetch_history(sym):
-    df = yf.Ticker(f'{sym}.NS').history(period='60d', interval='1d')
+def fetch_df(sym, period='60d', interval='1d'):
+    df = yf.Ticker(f'{sym}.NS').history(period=period, interval=interval)
     if not df.empty:
         return df
-    url = f'https://query1.finance.yahoo.com/v8/finance/chart/{sym}.NS?range=3mo&interval=1d'
+    rng = '5d' if interval == '15m' else '3mo'
+    url = f'https://query1.finance.yahoo.com/v8/finance/chart/{sym}.NS?range={rng}&interval={interval}'
     r = requests.get(url, headers={'User-Agent': 'Mozilla/5.0'}, timeout=12).json()
-    res = r['chart']['result'][0]
-    q = res['indicators']['quote'][0]
-    df = pd.DataFrame({'Open': q['open'], 'High': q['high'], 'Low': q['low'], 'Close': q['close'], 'Volume': q['volume']}).dropna()
-    return df
+    q = r['chart']['result'][0]['indicators']['quote'][0]
+    return pd.DataFrame({'Open': q['open'], 'High': q['high'], 'Low': q['low'], 'Close': q['close'], 'Volume': q['volume']}).dropna()
 
-def analyze_stock(query):
-    sym = resolve_symbol(query)
-    try:
-        df = fetch_history(sym)
-    except Exception:
-        df = pd.DataFrame()
+def compute_metrics(sym):
+    df = fetch_df(sym, '60d', '1d')
     if df.empty or len(df) < 15:
-        send_msg(f'No NSE data found for {query} (resolved: {sym}).')
-        return
+        return None
     df['EMA_9'] = df['Close'].ewm(span=9).mean()
     df['EMA_21'] = df['Close'].ewm(span=21).mean()
     delta = df['Close'].diff()
     gain = (delta.where(delta > 0, 0)).rolling(14).mean()
     loss = (-delta.where(delta < 0, 0)).rolling(14).mean()
-    rs = gain / loss.replace(0, np.nan)
-    df['RSI'] = 100 - (100 / (1 + rs))
+    df['RSI'] = 100 - (100 / (1 + (gain / loss.replace(0, np.nan))))
     cmp = float(df['Close'].iloc[-1])
     prev = float(df['Close'].iloc[-2])
     chg_pct = ((cmp - prev) / prev) * 100
     ema9 = float(df['EMA_9'].iloc[-1])
     ema21 = float(df['EMA_21'].iloc[-1])
     rsi = float(df['RSI'].iloc[-1]) if not pd.isna(df['RSI'].iloc[-1]) else 50.0
-    recent = df.tail(10)
-    res_level = float(recent['High'].max())
-    sup_level = float(recent['Low'].min())
-    buy_above = round(res_level * 1.001, 2)
+    near = df.tail(5)
+    raw_res = float(near['High'].max())
+    if raw_res > cmp * 1.04:
+        raw_res = max(float(df['High'].iloc[-1]), cmp * 1.012)
+    buy_above = round(raw_res * 1.001, 2)
+    near_sup = float(near['Low'].min())
+    major_sup = float(df.tail(15)['Low'].min())
     atr = float((df['High'] - df['Low']).tail(14).mean())
-    sl_level = round(max(buy_above - atr * 1.0, sup_level), 2)
-    risk = max(buy_above - sl_level, 1.0)
-    t1 = round(buy_above + 2 * risk, 2)
-    t2 = round(buy_above + 3 * risk, 2)
-    q_cash = int(1000 // risk)
-    pattern = 'Ascending / Range Breakout' if cmp > ema9 > ema21 else 'Consolidation / Retest'
+    sl = round(max(buy_above - min(atr * 0.85, cmp * 0.025), near_sup * 0.998), 2)
+    if sl >= buy_above:
+        sl = round(buy_above * 0.985, 2)
+    risk = max(round(buy_above - sl, 2), 1.0)
+    t1 = round(buy_above + 2.0 * risk, 2)
+    t2 = round(buy_above + 3.0 * risk, 2)
+    qty = max(1, int(1000 // risk))
+    if rsi < 35:
+        setup = 'Oversold Bounce Candidate (RSI &lt; 35)'
+    elif cmp > ema9 > ema21 and cmp >= raw_res * 0.985:
+        setup = 'Ascending / Bull Flag Breakout'
+    elif ema9 > ema21:
+        setup = 'Bullish Pullback Above EMA21'
+    else:
+        setup = 'Range Consolidation / Breakdown Watch'
+    return {'df': df, 'cmp': cmp, 'chg': chg_pct, 'ema9': ema9, 'ema21': ema21, 'rsi': rsi,
+            'atr': atr, 'res': raw_res, 'sup': near_sup, 'major_sup': major_sup,
+            'buy': buy_above, 'sl': sl, 'risk': risk, 't1': t1, 't2': t2, 'qty': qty, 'setup': setup}
+
+def get_corporate_and_shareholding(sym, company_name=''):
+    s = nse_session()
+    event_str = 'No upcoming board meeting listed on NSE'
+    try:
+        bm = s.get('https://www.nseindia.com/api/corporate-board-meetings', params={'index': 'equities', 'symbol': sym}, timeout=8).json()
+        if isinstance(bm, list) and bm:
+            b = bm[0]
+            event_str = f"{esc(b.get('bm_date',''))}: {esc(str(b.get('bm_purpose','Board Meeting'))[:75])}"
+    except Exception:
+        pass
+    div_str = 'No recent dividend/action on NSE'
+    try:
+        ca = s.get('https://www.nseindia.com/api/corporates-corporateActions', params={'index': 'equities', 'symbol': sym}, timeout=8).json()
+        if isinstance(ca, list) and ca:
+            c = ca[0]
+            div_str = f"{esc(str(c.get('subject','Action'))[:65])} (Ex-Date: {esc(c.get('exDate','N/A'))})"
+    except Exception:
+        pass
+    res_str = 'Check NSE quarterly results'
+    sh_str = ''
+    try:
+        top = s.get('https://www.nseindia.com/api/top-corp-info', params={'symbol': sym, 'market': 'equities'}, timeout=8).json()
+        fin = top.get('financial_results', {}).get('data', [])
+        if fin:
+            f0 = fin[0]
+            res_str = f"Qtr Ended {esc(f0.get('to_date',''))}: Rev ₹{esc(f0.get('income','N/A'))}L | PAT ₹{esc(f0.get('proLossAftTax','N/A'))}L | EPS ₹{esc(f0.get('reDilEPS','N/A'))}"
+        shp = top.get('shareholding_patterns', {}).get('data', {})
+        if isinstance(shp, dict) and shp:
+            latest_q = list(shp.keys())[0]
+            rows = shp[latest_q]
+            prom = pub = fii = dii = ''
+            for r in rows:
+                lbl = str(r.get('name', '')).lower()
+                val = str(r.get('value', '')).strip()
+                if 'promoter' in lbl: prom = val
+                elif 'public' in lbl: pub = val
+                elif 'foreign' in lbl or 'fii' in lbl or 'fpi' in lbl: fii = val
+                elif 'mutual' in lbl or 'domestic' in lbl or 'dii' in lbl: dii = val
+            if prom or pub:
+                parts = [f'Promoter: <b>{esc(prom)}%</b>'] if prom else []
+                if fii: parts.append(f'FII: <b>{esc(fii)}%</b>')
+                if dii: parts.append(f'DII: <b>{esc(dii)}%</b>')
+                if pub: parts.append(f'Retail/Public: <b>{esc(pub)}%</b>')
+                sh_str = f"({esc(latest_q)}) " + ' | '.join(parts)
+    except Exception:
+        pass
+    tkr = yf.Ticker(f'{sym}.NS')
+    info = {}
+    try:
+        info = tkr.info or {}
+    except Exception:
+        pass
+    if res_str == 'Check NSE quarterly results':
+        cal = tkr.calendar
+        ed = cal.get('Earnings Date', ['N/A'])[0] if isinstance(cal, dict) else 'N/A'
+        rev_g = info.get('revenueGrowth')
+        rg_txt = f' | Rev YoY: {rev_g*100:+.1f}%' if isinstance(rev_g, (int, float)) else ''
+        res_str = f"Next Earnings: <b>{esc(ed)}</b> | TTM EPS: ₹{esc(info.get('trailingEps','N/A'))} | P/E: {esc(info.get('trailingPE','N/A'))}{rg_txt}"
+    if not sh_str:
+        ins = info.get('heldPercentInsiders')
+        inst = info.get('heldPercentInstitutions')
+        if isinstance(ins, (int, float)) and isinstance(inst, (int, float)):
+            prom_p = round(ins * 100, 2)
+            inst_p = round(inst * 100, 2)
+            ret_p = round(max(0.0, 100.0 - prom_p - inst_p), 2)
+            sh_str = f"Promoter: <b>{prom_p}%</b> | FII+DII (Inst): <b>{inst_p}%</b> | Retail/Public: <b>{ret_p}%</b>"
+        else:
+            sh_str = 'Check NSE Shareholding tab (nseindia.com)'
+    filings = []
+    try:
+        ann = s.get('https://www.nseindia.com/api/corporate-announcements', params={'index': 'equities', 'symbol': sym}, timeout=8).json()
+        if isinstance(ann, list):
+            for a in ann[:2]:
+                subj = (a.get('desc') or a.get('attchmntText') or '').strip()
+                dt = (a.get('an_dt') or '').split(' ')[0]
+                if subj:
+                    filings.append(f'[{esc(dt)}] {esc(subj[:80])}')
+    except Exception:
+        pass
+    headlines = []
+    try:
+        q_str = quote(f'{company_name or sym} NSE share news')
+        rss_url = f'https://news.google.com/rss/search?q={q_str}&hl=en-IN&gl=IN&ceid=IN:en'
+        xml_txt = requests.get(rss_url, headers={'User-Agent': 'Mozilla/5.0'}, timeout=8).text
+        root = ET.fromstring(xml_txt)
+        for item in root.findall('.//item')[:4]:
+            t = (item.findtext('title') or '').strip()
+            if t and 'earnings call highlights' not in t.lower():
+                headlines.append(esc(t[:95]))
+            if len(headlines) == 3:
+                break
+    except Exception:
+        pass
+    return event_str, div_str, res_str, sh_str, filings, headlines
+
+def run_command(cmd, query=''):
+    cmd = cmd.lower().strip()
+    if not query.strip():
+        send_msg(f'Usage: <code>{esc(cmd)} HAL</code>')
+        return
+    sym = resolve_symbol(query)
+    m = compute_metrics(sym)
+    if not m:
+        send_msg(f'No NSE data found for <b>{esc(query)}</b> ({esc(sym)}).')
+        return
+    if cmd == '/trader-analyst':
+        ev, dv, rs, sh, _, _ = get_corporate_and_shareholding(sym, query)
+        send_msg(f'📑 <b>FUNDAMENTALS &amp; SHAREHOLDING | {sym}</b>\n• 📅 Event: {ev}\n• 💸 Dividend: {dv}\n• 📊 Results: {rs}\n• 👥 Shareholding: {sh}')
+    else:
+        analyze_stock(query)
+
+def analyze_stock(query):
+    sym = resolve_symbol(query)
+    m = compute_metrics(sym)
+    if not m:
+        send_msg(f'No NSE data found for <b>{esc(query)}</b> ({esc(sym)}).')
+        return
+    trend = 'BULLISH (Above EMA9 &amp; EMA21)' if m['cmp'] > m['ema9'] > m['ema21'] else ('NEUTRAL / PULLBACK' if m['cmp'] > m['ema21'] else 'BEARISH (Below EMA21)')
+    rr = round((m['t1'] - m['buy']) / m['risk'], 2)
+    reasons = []
+    if rr < 2.0: reasons.append('R:R &lt; 2')
+    if m['rsi'] > 78: reasons.append('RSI &gt; 78')
+    if m['cmp'] < m['ema21']: reasons.append('Below EMA21')
+    verdict = f"🟢 PASS — {m['setup']}" if not reasons else f"🔴 BLOCK — {', '.join(reasons)}"
+    df15 = fetch_df(sym, '5d', '15m')
+    if not df15.empty and len(df15) >= 10:
+        c15 = float(df15['Close'].iloc[-1])
+        e9_15 = float(df15['Close'].ewm(span=9).mean().iloc[-1])
+        e21_15 = float(df15['Close'].ewm(span=21).mean().iloc[-1])
+        vwap = float(((df15['High']+df15['Low']+df15['Close'])/3 * df15['Volume']).tail(15).sum() / max(df15['Volume'].tail(15).sum(), 1))
+        sig = '🟢 ENTER NOW' if (c15 > e9_15 > e21_15 and c15 > vwap and c15 >= m['buy']) else f"🟡 WAIT FOR 15m CLOSE &gt; ₹{m['buy']}"
+        entry_line = f'• Signal: <b>{sig}</b>\n• 15m Close: ₹{c15:.2f} | VWAP: ₹{vwap:.2f} | EMA9: ₹{e9_15:.2f}'
+    else:
+        entry_line = f"• Signal: <b>🟡 WAIT FOR BREAKOUT &gt; ₹{m['buy']}</b>"
+    df = m['df']
     wins, total = 0, 0
     for i in range(15, len(df) - 3):
         if df['Close'].iloc[i] > df['High'].iloc[i-5:i].max() and df['EMA_9'].iloc[i] > df['EMA_21'].iloc[i]:
             total += 1
             if df['High'].iloc[i+1:i+4].max() > df['Close'].iloc[i] * 1.015:
                 wins += 1
-    win_rate = round((wins / total) * 100, 1) if total > 0 else 0.0
-    news_list = []
-    try:
-        for n in (yf.Ticker(f'{sym}.NS').news or [])[:3]:
-            title = n.get('title') or (n.get('content', {}).get('title'))
-            if title:
-                news_list.append(f'- {title}')
-    except Exception:
-        pass
-    news_txt = '\n'.join(news_list) if news_list else '- Check NSE announcements'
-    event_txt = 'Check NSE corporate actions'
-    try:
-        cal = yf.Ticker(f'{sym}.NS').calendar
-        if isinstance(cal, dict) and 'Earnings Date' in cal:
-            ed = cal['Earnings Date']
-            event_txt = f'Next Earnings: {ed[0] if isinstance(ed, (int, list, tuple)) else ed}'
-    except Exception:
-        pass
-    report = (
-        f'AGENT-9 DEEP DIVE: {sym}\n'
-        f'CMP: Rs {cmp:.2f} ({chg_pct:+.2f}%)\n'
-        f'Technicals: EMA9={ema9:.2f} | EMA21={ema21:.2f} | RSI={rsi:.1f} | ATR={atr:.2f}\n'
-        f'Chart Scanner: {pattern}\n'
-        f'Buy Above Level: Rs {buy_above} (Support: Rs {sup_level:.2f})\n'
-        f'Time Machine (60d Breakouts): {win_rate}% win rate ({wins}/{total} setups)\n'
-        f'Exit Planner: SL=Rs {sl_level} | T1=Rs {t1} | T2=Rs {t2}\n'
-        f'Risk Manager: Max SL Rs 1000 => Max {q_cash} eq shares or 1-lot Bull Call Spread (<Rs 30k)\n'
-        f'Events & Earnings: {event_txt}\n'
-        f'News Monitor:\n{news_txt}'
+    wr = round((wins / total) * 100, 1) if total > 0 else 0.0
+    pnl = (wins * 2000) - ((total - wins) * 1000)
+    cap_req = round(m['qty'] * m['buy'], 2)
+    os.makedirs('state', exist_ok=True)
+    alerts = json.load(open(ALERTS_FILE)) if os.path.exists(ALERTS_FILE) else {}
+    alerts[sym] = {'buy': m['buy'], 'sl': m['sl'], 't1': m['t1'], 't2': m['t2'], 'eod': '15:15'}
+    json.dump(alerts, open(ALERTS_FILE, 'w'))
+    ev, dv, rs, sh, filings, news_items = get_corporate_and_shareholding(sym, query)
+    filings_block = '\n'.join(f'• 🏛️ NSE Filing: {x}' for x in filings) if filings else '• 🏛️ NSE Filing: No new corporate filings today'
+    news_block = '\n'.join(f'• 📰 {x}' for x in news_items) if news_items else '• 📰 No fresh headlines'
+    msg = (
+        f"🏛️ <b>AGENT-9 INSTITUTIONAL DESK | {sym}</b>\n"
+        f"━━━━━━━━━━━━━━━━━━━━━━\n"
+        f"📊 <b>CMP:</b> ₹{m['cmp']:.2f} ({m['chg']:+.2f}%) | <b>Trend:</b> {trend}\n"
+        f"🎯 <b>VERDICT:</b> <b>{verdict}</b>\n\n"
+        f"<b>1️⃣ CHART SCANNER &amp; TECHNICALS</b>\n"
+        f"• Actionable Trigger: <b>Buy Above ₹{m['buy']}</b>\n"
+        f"• Support: ₹{m['sup']:.2f} (Swing Low: ₹{m['major_sup']:.2f})\n"
+        f"• EMA9: ₹{m['ema9']:.2f} | EMA21: ₹{m['ema21']:.2f} | RSI: {m['rsi']:.1f} | ATR: ₹{m['atr']:.2f}\n\n"
+        f"<b>2️⃣ ENTRY TIMER (15-Min Intraday)</b>\n"
+        f"{entry_line}\n\n"
+        f"<b>3️⃣ EXIT PLANNER &amp; BUDGET (₹1,000 SL Cap)</b>\n"
+        f"• Entry: <b>₹{m['buy']}</b> | SL: <b>₹{m['sl']}</b> (Risk: ₹{m['risk']}/sh)\n"
+        f"• Target 1 (1:2): <b>₹{m['t1']}</b> | Target 2 (1:3): <b>₹{m['t2']}</b>\n"
+        f"• Cash Size: <b>{m['qty']} shares</b> (₹{cap_req:,.0f}) | F&amp;O: <b>1-Lot Bull Call Spread</b> (&lt;₹30k)\n"
+        f"• Intraday Time Exit: <b>3:15 PM IST</b>\n\n"
+        f"<b>4️⃣ TIME MACHINE, RISK &amp; ALERTS</b>\n"
+        f"• 60d Breakouts: <b>{wr}% win rate</b> ({wins}/{total} setups) | Sim P&amp;L: <b>₹{pnl:+}</b>\n"
+        f"• Risk Check: <b>{verdict.split(' — ')[0]}</b> (R:R 1:{rr})\n"
+        f"• 🔔 Alerts Armed: Buy ₹{m['buy']}, SL ₹{m['sl']}, T1 ₹{m['t1']}, EOD 15:15\n\n"
+        f"<b>5️⃣ EVENTS, DIVIDENDS, RESULTS &amp; SHAREHOLDING</b>\n"
+        f"• 📅 Next Event: {ev}\n"
+        f"• 💸 Dividend / Action: {dv}\n"
+        f"• 📈 Financial Results: {rs}\n"
+        f"• 👥 Shareholding: {sh}\n"
+        f"{filings_block}\n"
+        f"{news_block}"
     )
-    send_msg(report)
+    send_msg(msg)
 
 if __name__ == '__main__':
     import sys
