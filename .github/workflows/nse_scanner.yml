@@ -1,0 +1,67 @@
+﻿name: NSE 8-Agent F&O Scanner
+
+on:
+  schedule:
+    # 09:15-15:30 IST = 03:45-10:00 UTC (Monday to Friday)
+    - cron: '45,50,55 3 * * 1-5'
+    - cron: '*/5 4-9 * * 1-5'
+    - cron: '0 10 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      daily_stocks:
+        description: 'Optional comma-separated stocks (e.g. ANGELONE,BSE,HAL)'
+        required: false
+        default: ''
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Kolkata
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install free dependencies
+        run: |
+          pip install --upgrade pip
+          pip install yfinance pandas numpy requests python-dotenv
+
+      - name: Sync daily focus stocks (Manual input or Telegram /focus)
+        run: |
+          python -c "
+          import os, json
+          from datetime import datetime
+          from scripts.telegram_focus_sync import sync_focus_from_telegram
+          manual = '${{ github.event.inputs.daily_stocks }}'.strip()
+          if manual:
+              syms = [s.strip().upper() for s in manual.split(',') if s.strip()]
+              os.makedirs('state', exist_ok=True)
+              json.dump({'date': datetime.now().strftime('%Y-%m-%d'), 'symbols': syms}, open('state/daily_focus.json', 'w'))
+          else:
+              sync_focus_from_telegram()
+          "
+
+      - name: Run one F&O scan cycle
+        run: |
+          python -c "
+          import sys
+          sys.path.insert(0, 'scripts')
+          from run_continuous import run_hunt
+          run_hunt()
+          "
+
+      - name: Persist today alerted state across runs
+        run: |
+          git config user.name "nse-desk-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add state/
+          git diff --staged --quiet || (git commit -m "Update daily scan state" && git push)
