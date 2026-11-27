@@ -74,12 +74,12 @@ def check_telegram_commands():
         if raw in ("stop", "/stop"):
             c["mode"] = "STOPPED"
             c["resume_at_iso"] = ""
-            send_tg(chat_id, "🛑 *DESK STOPPED*\nAll trade & institutional alerts are paused until you send `Start`.")
+            send_tg(chat_id, "ðŸ›‘ *DESK STOPPED*\nAll trade & institutional alerts are paused until you send `Start`.")
             handled = True
         elif raw in ("start", "/start"):
             c["mode"] = "RUNNING"
             c["resume_at_iso"] = ""
-            send_tg(chat_id, "🟢 *DESK STARTED*\nAll agents are active (09:15 AM – 03:30 PM IST).")
+            send_tg(chat_id, "ðŸŸ¢ *DESK STARTED*\nAll agents are active (09:15 AM â€“ 03:30 PM IST).")
             handled = True
         elif raw.startswith("idle") or raw.startswith("ideal"):
             m_hr = re.search(r"(\d+)\s*(h|hr|hour)", raw)
@@ -94,11 +94,11 @@ def check_telegram_commands():
                 resume_dt = now + timedelta(hours=1)
             c["mode"] = "IDLE"
             c["resume_at_iso"] = resume_dt.isoformat()
-            send_tg(chat_id, f"⏸️ *DESK IDLE*\nPaused until `{resume_dt.strftime('%d-%b %I:%M %p IST')}`. Will auto-resume.")
+            send_tg(chat_id, f"â¸ï¸ *DESK IDLE*\nPaused until `{resume_dt.strftime('%d-%b %I:%M %p IST')}`. Will auto-resume.")
             handled = True
-        elif raw in ("status", "/status"):
+        elif raw in ("agent status", "/agentstatus", "agent_status"):
             paused, reason = is_desk_paused()
-            icon = "⏸️" if paused else "🟢"
+            icon = "â¸ï¸" if paused else "ðŸŸ¢"
             send_tg(chat_id, f"{icon} *DESK STATUS:* `{reason}`")
             handled = True
 
