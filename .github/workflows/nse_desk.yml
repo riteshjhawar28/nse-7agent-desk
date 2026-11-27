@@ -1,0 +1,33 @@
+name: NSE All-Agent Automated Desk
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/5 4-5 * * 1-5'
+    - cron: '15,45 6-9 * * 1-5'
+    - cron: '50 13 * * 1-5'
+
+permissions:
+  contents: write
+
+jobs:
+  run-desk:
+    runs-on: ubuntu-latest
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: pip install pandas numpy yfinance requests nsepython
+      - name: Run Cloud Desk Cycle
+        run: python scripts/run_cloud_cycle.py
+      - name: Commit updated state
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add state/
+          git diff --staged --quiet || git commit -m "chore: update intraday desk state"
+          git push
