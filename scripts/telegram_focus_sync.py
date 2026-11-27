@@ -38,7 +38,7 @@ def sync_focus_from_telegram():
             continue
         if "status" in text.lower():
             status_asked = True
-        found = re.findall(r)\b[A-Z]{2,15}\b", text)
+        found = re.findall(r"\b[A-Z]{2,15}\b", text)
         ignore = {"AI", "PICKS", "SHORTLIST", "LIVE", "STATUS", "SEND", "NSE", "FO", "BUY", "SELL", "CE", "PE"}
         tickers = [s for s in found if s not in ignore}
         if tickers:
@@ -64,4 +64,5 @@ def sync_focus_from_telegram():
 
 if __name__ == "__main__":
     sync_focus_from_telegram()
+
 
