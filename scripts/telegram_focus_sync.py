@@ -40,7 +40,7 @@ def sync_focus_from_telegram():
             status_asked = True
         found = re.findall(r"\b[A-Z]{2,15}\b", text)
         ignore = {"AI", "PICKS", "SHORTLIST", "LIVE", "STATUS", "SEND", "NSE", "FO", "BUY", "SELL", "CE", "PE"}
-        tickers = [s for s in found if s not in ignore}
+        tickers = [s for s in found if s not in ignore]
         if tickers:
             new_symbols = tickers
     if max_id > offset:
@@ -64,5 +64,6 @@ def sync_focus_from_telegram():
 
 if __name__ == "__main__":
     sync_focus_from_telegram()
+
 
 
