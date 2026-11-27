@@ -1,4 +1,5 @@
-﻿import os, re, json, requests
+﻿from scripts.telegram_deep_dive import analyze_stock
+import os, re, json, requests
 from datetime import datetime
 
 TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
@@ -36,7 +37,7 @@ def sync_focus_from_telegram():
         text = (msg.get("text") or "").strip()
         if not text:
             continue
-        if "status" in text.lower():
+        if text.lower().startswith(("analyze ", "check ", "dive ")): analyze_stock(text.split()[-1]); continue`n        if "status" in text.lower():
             status_asked = True
         found = re.findall(r"\b[A-Z]{2,15}\b", text)
         ignore = {"AI", "PICKS", "SHORTLIST", "LIVE", "STATUS", "SEND", "NSE", "FO", "BUY", "SELL", "CE", "PE"}
@@ -64,6 +65,7 @@ def sync_focus_from_telegram():
 
 if __name__ == "__main__":
     sync_focus_from_telegram()
+
 
 
 
