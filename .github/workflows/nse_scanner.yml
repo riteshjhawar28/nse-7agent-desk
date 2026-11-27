@@ -33,7 +33,7 @@ jobs:
       - name: Install free dependencies
         run: |
           pip install --upgrade pip
-          pip install yfinance pandas numpy requests python-dotenv nsepython scipy beautifulsoup4
+          pip install -r requirements.txt
 
       - name: Sync daily focus stocks (Manual input or Telegram /focus)
         run: |
