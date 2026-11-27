@@ -27,7 +27,7 @@ def save_alerted(d: dict):
 
 def run_hunt():
     hhmm = datetime.now().strftime("%H:%M")
-    if not ("09:45" <= hhmm <= "11:15"):
+    if not ("09:15" <= hhmm <= "15:30"):
         return
 
     print(f"[{hhmm}] Scanning 212 F&O stocks for all-condition breakouts/breakdowns...")
@@ -88,39 +88,36 @@ def run_hunt():
 
 def main():
     now_str = datetime.now().strftime("%H:%M")
-    send_telegram(f"🟢 *NSE All-Agent Desk ONLINE* (Started `{now_str}` IST | 212 F&O + Patterns + Live Institutional Flow | Max SL ₹1,000)")
-    last_hunt = 0.0
-    last_flow = 0.0
+    send_telegram(f"🟢 *NSE All-Agent Desk ONLINE* (`{now_str}` IST | Full-Day Hunt 09:15–15:30 + Instant Institutional Radar | Max SL ₹1,000)")
+    last_cycle = 0.0
     while True:
         hhmm = datetime.now().strftime("%H:%M")
-        if "09:30" <= hhmm <= "15:40":
+        if "09:15" <= hhmm <= "15:30":
             try:
                 check_once()
             except Exception as e:
                 print("Watchdog warning:", e)
-            if time.time() - last_hunt >= 300:
+            if time.time() - last_cycle >= 300:
                 try:
                     run_hunt()
                 except Exception as e:
                     print("Hunt warning:", e)
-                last_hunt = time.time()
-            if "09:45" <= hhmm <= "15:15" and (time.time() - last_flow >= 1800):
                 try:
-                    run_institutional_flow(mode="LIVE_30M", send_tg=True)
+                    run_institutional_flow(mode="LIVE_PC", send_tg=True)
                 except Exception as e:
-                    print("Institutional flow warning:", e)
-                last_flow = time.time()
+                    print("Institutional radar warning:", e)
+                last_cycle = time.time()
             time.sleep(12)
         else:
             alerted = load_alerted()
-            if "19:15" <= hhmm <= "19:30" and not alerted.get("eod_flow_sent", False):
+            if "19:15" <= hhmm <= "19:35" and not alerted.get("eod_flow_sent", False):
                 try:
                     run_institutional_flow(mode="EOD_FII_DII", send_tg=True)
                     alerted["eod_flow_sent"] = True
                     save_alerted(alerted)
                 except Exception as e:
                     print("EOD flow warning:", e)
-            print(f"[{hhmm}] Standby (waiting for 09:30–15:40 IST)...")
+            print(f"[{hhmm}] Standby (waiting for 09:15–15:30 IST)...")
             time.sleep(30)
 
 if __name__ == "__main__":

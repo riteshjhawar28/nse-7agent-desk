@@ -2,9 +2,16 @@ name: NSE All-Agent Automated Desk
 on:
   workflow_dispatch:
   schedule:
-    - cron: '*/5 4-5 * * 1-5'
-    - cron: '15,45 6-9 * * 1-5'
-    - cron: '50 13 * * 1-5'
+    # Full market session 09:15 AM to 03:30 PM IST (every 5 mins, Mon-Fri)
+    - cron: '15,20,25,30,35,40,45,50,55 9 * * 1-5'
+      timezone: 'Asia/Kolkata'
+    - cron: '*/5 10-14 * * 1-5'
+      timezone: 'Asia/Kolkata'
+    - cron: '0,5,10,15,20,25,30 15 * * 1-5'
+      timezone: 'Asia/Kolkata'
+    # Official EOD FII/DII Cash Summary at 07:20 PM IST (Mon-Fri)
+    - cron: '20 19 * * 1-5'
+      timezone: 'Asia/Kolkata'
 
 permissions:
   contents: write

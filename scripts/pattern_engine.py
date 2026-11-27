@@ -121,11 +121,9 @@ def extract_indicators(nse, symbol: str) -> dict:
     today_date = df.iloc[-1]["ist_date"]
     today_df = df[df["ist_date"] == today_date]
     or_bars = today_df[today_df["time_str"].isin(["09:15", "09:30"])]
-    if len(or_bars) < 2:
-        return {"symbol": nse_sym, "all_conditions_met": False, "reason": "OPENING_RANGE_FORMING"}
-
-    or_high = float(or_bars["high"].max())
-    or_low = float(or_bars["low"].min())
+    or_ready = len(or_bars) >= 2
+    or_high = float(or_bars["high"].max()) if or_ready else float(today_df["high"].max())
+    or_low = float(or_bars["low"].min()) if or_ready else float(today_df["low"].min())
     last = df.iloc[-1]
     prev = df.iloc[-2]
     price = float(last["close"])
@@ -138,8 +136,8 @@ def extract_indicators(nse, symbol: str) -> dict:
     bull_patterns = [p["name"] for p in patterns if p["dir"] == "BUY"]
     bear_patterns = [p["name"] for p in patterns if p["dir"] == "SELL"]
 
-    orb_buy = (price > or_high and float(prev["close"]) <= or_high)
-    orb_sell = (price < or_low and float(prev["close"]) >= or_low)
+    orb_buy = or_ready and (price > or_high and float(prev["close"]) <= or_high)
+    orb_sell = or_ready and (price < or_low and float(prev["close"]) >= or_low)
 
     min_risk, max_risk = price * 0.004, price * 0.015
     side = "NONE"
@@ -155,7 +153,7 @@ def extract_indicators(nse, symbol: str) -> dict:
         if min_risk <= r <= max_risk:
             side = "BUY"
             if orb_buy:
-                triggers.append(f"30m ORB Breakout (> ₹{round(or_high, 2)})")
+                triggers.append(f"30m ORB Breakout (> â‚¹{round(or_high, 2)})")
             triggers.extend(bull_patterns)
             struct_sl = round(cand_sl, 2)
             risk_pts = round(r, 2)
@@ -168,7 +166,7 @@ def extract_indicators(nse, symbol: str) -> dict:
         if min_risk <= r <= max_risk:
             side = "SELL"
             if orb_sell:
-                triggers.append(f"30m ORB Breakdown (< ₹{round(or_low, 2)})")
+                triggers.append(f"30m ORB Breakdown (< â‚¹{round(or_low, 2)})")
             triggers.extend(bear_patterns)
             struct_sl = round(cand_sl, 2)
             risk_pts = round(r, 2)

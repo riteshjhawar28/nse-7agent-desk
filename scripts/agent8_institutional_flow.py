@@ -8,7 +8,20 @@ from send_alert import send_telegram
 logging.getLogger("root").setLevel(logging.ERROR)
 logging.getLogger("yfinance").setLevel(logging.CRITICAL)
 
-STATE_FILE = "state/inst_alerted_today.json"
+INST_STATE = "state/inst_alerted_today.json"
+
+def load_inst_state() -> dict:
+    today = datetime.now().strftime("%Y-%m-%d")
+    if os.path.exists(INST_STATE):
+        with open(INST_STATE, encoding="utf-8") as f:
+            d = json.load(f)
+        if d.get("date") == today:
+            return d
+    return {"date": today, "seen_keys": []}
+
+def save_inst_state(d: dict):
+    with open(INST_STATE, "w", encoding="utf-8") as f:
+        json.dump(d, f, indent=2)
 
 def get_nse_session() -> requests.Session:
     headers = {
@@ -25,7 +38,6 @@ def get_nse_session() -> requests.Session:
     return s
 
 def fetch_live_large_deals(s: requests.Session) -> list[dict]:
-    """Pulls live Block Deals, Bulk Deals, and Short Deals from NSE Large Deals API."""
     found = []
     for url in [
         "https://www.nseindia.com/api/block-deal",
@@ -51,7 +63,6 @@ def fetch_live_large_deals(s: requests.Session) -> list[dict]:
     return found
 
 def hunt_big_investor_footprints(min_vol_x: float = 2.5, min_candle_cr: float = 10.0) -> list[dict]:
-    """Scans all 212 F&O stocks for live institutional block-sized 15m candles (>= 2.5x vol & >= ₹10 Cr turnover)."""
     with open("state/watchlist.json", encoding="utf-8") as f:
         symbols = json.load(f)
 
@@ -72,6 +83,7 @@ def hunt_big_investor_footprints(min_vol_x: float = 2.5, min_candle_cr: float = 
 
         avg_vol = float(df["Volume"].iloc[-20:-1].mean())
         last = df.iloc[-1]
+        bar_ts = str(df.index[-1])[:16]
         last_vol = float(last["Volume"])
         close_px = float(last["Close"])
         open_px = float(last["Open"])
@@ -82,7 +94,7 @@ def hunt_big_investor_footprints(min_vol_x: float = 2.5, min_candle_cr: float = 
         turnover_cr = round((last_vol * close_px) / 1e7, 2)
         chg_pct = round(((close_px - open_px) / max(open_px, 1.0)) * 100, 2)
         rng = max(high_px - low_px, 0.01)
-        close_pos = (close_px - low_px) / rng  # >0.70 = strong buying absorption, <0.30 = heavy distribution
+        close_pos = (close_px - low_px) / rng
 
         if vol_x >= min_vol_x and turnover_cr >= min_candle_cr and abs(chg_pct) >= 0.45:
             if chg_pct > 0 and close_pos >= 0.65:
@@ -92,6 +104,7 @@ def hunt_big_investor_footprints(min_vol_x: float = 2.5, min_candle_cr: float = 
             else:
                 continue
             hits.append({
+                "key": f"{sym}_{bar_ts}",
                 "symbol": sym,
                 "action": action,
                 "ltp": round(close_px, 2),
@@ -123,8 +136,15 @@ def get_index_pcr(s: requests.Session, symbol: str = "NIFTY") -> str:
 
 def run_institutional_flow(mode: str = "LIVE", send_tg: bool = True) -> dict:
     sess = get_nse_session()
-    deals = fetch_live_large_deals(sess)
-    footprints = hunt_big_investor_footprints()
+    state = load_inst_state()
+    seen = set(state.get("seen_keys", []))
+
+    all_deals = fetch_live_large_deals(sess)
+    new_deals = [d for d in all_deals if f"DEAL_{d['symbol']}_{d['val_cr']}" not in seen]
+
+    all_footprints = hunt_big_investor_footprints()
+    new_footprints = [fp for fp in all_footprints if fp["key"] not in seen]
+
     nifty_pcr = get_index_pcr(sess, "NIFTY")
     bnf_pcr = get_index_pcr(sess, "BANKNIFTY")
 
@@ -140,8 +160,8 @@ def run_institutional_flow(mode: str = "LIVE", send_tg: bool = True) -> dict:
     report = {
         "mode": mode,
         "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M IST"),
-        "live_block_bulk_deals": deals,
-        "big_investor_stock_footprints": footprints,
+        "new_deals": new_deals,
+        "new_footprints": new_footprints,
         "nifty_pcr": nifty_pcr,
         "banknifty_pcr": bnf_pcr,
         "eod_fii_dii": fii_dii,
@@ -149,17 +169,19 @@ def run_institutional_flow(mode: str = "LIVE", send_tg: bool = True) -> dict:
     with open("state/institutional_flow.json", "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)
 
-    # During LIVE market hours, alert ONLY if big-money block deals or >=2.5x institutional volume footprints are found
-    if send_tg and (deals or footprints or mode in ("EOD_FII_DII", "VERIFY")):
-        lines = [f"🐋 *LIVE BIG INVESTOR / FII-DII RADAR ({mode})*"]
-        if deals:
+    # Alert IMMEDIATELY whenever new big-investor block deals or >=2.5x footprints are spotted
+    if send_tg and (new_deals or new_footprints or mode in ("EOD_FII_DII", "VERIFY")):
+        lines = [f"🐋 *INSTITUTIONAL FLOW ALERT — BIG INVESTOR ACTIVITY ({mode})*"]
+        if new_deals:
             lines.append("• *NSE Block / Bulk Deals (>=₹5 Cr):*")
-            for d in deals[:5]:
+            for d in new_deals[:5]:
                 lines.append(f"  - `{d['symbol']}` {d['side']} `₹{d['val_cr']} Cr` @ `₹{d['px']}` ({d['client']})")
-        if footprints:
+                seen.add(f"DEAL_{d['symbol']}_{d['val_cr']}")
+        if new_footprints:
             lines.append("• *Live Institutional Volume Footprints (>=2.5x Vol & >=₹10 Cr/15m):*")
-            for fp in footprints[:6]:
+            for fp in new_footprints[:6]:
                 lines.append(f"  - `{fp['symbol']}` @ `₹{fp['ltp']}` | `{fp['action']}` | `{fp['chg_pct']:+}%` | Vol `{fp['vol_x']}x` (`₹{fp['turnover_cr']} Cr`)")
+                seen.add(fp["key"])
         lines.append(f"• *Index Option Writing:* `NIFTY: {nifty_pcr}` | `BANKNIFTY: {bnf_pcr}`")
         if fii_dii:
             f_net = fii_dii.get("FII", {}).get("net_cr", "N/A")
@@ -167,6 +189,9 @@ def run_institutional_flow(mode: str = "LIVE", send_tg: bool = True) -> dict:
             dt = fii_dii.get("FII", {}).get("date", "")
             lines.append(f"• *Official EOD Cash ({dt}):* `FII ₹{f_net} Cr` | `DII ₹{d_net} Cr`")
         send_telegram("\n".join(lines))
+
+        state["seen_keys"] = list(seen)[-200:]
+        save_inst_state(state)
 
     return report
 
