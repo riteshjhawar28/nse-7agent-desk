@@ -47,7 +47,7 @@ def sync_focus_from_telegram():
         json.dump({"offset": max_id}, open(OFFSET_FILE, "w"))
     today = datetime.now().strftime("%Y-%m-%d")
     if new_symbols:
-        json.dump({date: today, "symbols": new_symbols}, open(FOCUS_FILE, "w"))
+        json.dump({"date": today, "symbols": new_symbols}, open(FOCUS_FILE, "w"))
         send_msg(f"AI Picks Updated ({len(new_symbols)}): {', '.join(new_symbols)}")
     if status_asked:
         focus = []
@@ -64,6 +64,7 @@ def sync_focus_from_telegram():
 
 if __name__ == "__main__":
     sync_focus_from_telegram()
+
 
 
 
