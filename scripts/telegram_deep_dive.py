@@ -131,6 +131,71 @@ def parse_any_date(dt_str):
             pass
     return None
 
+def get_company_profile_ratings_pros_cons(sym, info, comp_label):
+    # 1. Business Profile & Key Points
+    mcap = info.get('marketCap')
+    mcap_txt = f"₹{mcap/1e7:,.0f} Cr" if isinstance(mcap, (int, float)) else "N/A"
+    sector = info.get('sector') or 'NSE Listed'
+    industry = info.get('industry') or ''
+    raw_sum = (info.get('longBusinessSummary') or '').strip()
+    sentences = [s.strip() for s in re.split(r'(?<=[.!?])\s+', raw_sum) if s.strip()]
+    biz_desc = ' '.join(sentences[:2])[:260] if sentences else f"{comp_label} operates in the {industry or sector} space on NSE."
+    profile_txt = f"<b>{esc(comp_label)}</b> | {esc(sector)} ({esc(industry)}) | MCap: <b>{mcap_txt}</b>\n• 🏭 Overview: {esc(biz_desc)}"
+
+    # 2. Credit Ratings (ICRA / CRISIL / India Ratings / CARE via Google News India RSS)
+    rating_txt = ''
+    try:
+        q_rat = quote(f'"{comp_label}" credit rating ICRA OR CRISIL OR "India Ratings" OR CARE')
+        r_url = f'https://news.google.com/rss/search?q={q_rat}&hl=en-IN&gl=IN&ceid=IN:en'
+        x_txt = requests.get(r_url, headers={'User-Agent': 'Mozilla/5.0'}, timeout=8).text
+        root = ET.fromstring(x_txt)
+        for item in root.findall('.//item')[:5]:
+            t = (item.findtext('title') or '').strip()
+            if any(k in t.lower() for k in ('icra', 'crisil', 'india ratings', 'ind-ra', 'care', 'outlook', 'rating', 'aa', 'a1+')):
+                rating_txt = esc(t[:105])
+                break
+    except Exception:
+        pass
+    if not rating_txt:
+        de = info.get('debtToEquity')
+        cr = info.get('currentRatio')
+        de_s = f"D/E: {de/100:.2f}x" if isinstance(de, (int, float)) else "Low leverage"
+        cr_s = f"Current Ratio: {cr:.2f}x" if isinstance(cr, (int, float)) else ""
+        rating_txt = f"No recent agency press release ({de_s} {cr_s})".strip()
+
+    # 3. Fundamental & Valuation Pros / Cons
+    pros, cons = [], []
+    roe = info.get('returnOnEquity')
+    rev_g = info.get('revenueGrowth')
+    earn_g = info.get('earningsGrowth')
+    de = info.get('debtToEquity')
+    op_m = info.get('operatingMargins')
+    pe = info.get('trailingPE')
+
+    if isinstance(roe, (int, float)) and roe >= 0.15:
+        pros.append(f"Strong capital efficiency (ROE {roe*100:.1f}%)")
+    if isinstance(rev_g, (int, float)) and rev_g >= 0.15:
+        pros.append(f"Healthy top-line expansion (Rev +{rev_g*100:.1f}% YoY)")
+    if isinstance(earn_g, (int, float)) and earn_g >= 0.15:
+        pros.append(f"Strong profit momentum (PAT +{earn_g*100:.1f}% YoY)")
+    if isinstance(de, (int, float)) and de <= 50:
+        pros.append(f"Comfortable balance sheet (D/E {de/100:.2f}x)")
+    if not pros:
+        pros.append("Established NSE F&O liquidity & institutional coverage")
+
+    if isinstance(pe, (int, float)) and pe >= 45:
+        cons.append(f"Rich valuation multiple (P/E {pe:.1f}x leaves low margin of safety)")
+    if isinstance(op_m, (int, float)) and op_m < 0.08:
+        cons.append(f"Thin operating margin ({op_m*100:.1f}%) sensitive to input costs")
+    if isinstance(de, (int, float)) and de > 100:
+        cons.append(f"Elevated leverage (D/E {de/100:.2f}x)")
+    if isinstance(rev_g, (int, float)) and rev_g < 0.05:
+        cons.append(f"Muted recent revenue growth ({rev_g*100:+.1f}% YoY)")
+    if not cons:
+        cons.append("Vulnerable to sector-wide macro/commodity price swings")
+
+    return profile_txt, rating_txt, ' | '.join(pros[:3]), ' | '.join(cons[:3])
+
 def get_full_intel(sym, cmp_price, company_name=''):
     s = nse_session()
     today = datetime.now(timezone(timedelta(hours=5, minutes=30))).date()
@@ -141,6 +206,7 @@ def get_full_intel(sym, cmp_price, company_name=''):
         info = tkr.info or {}
     except Exception:
         pass
+    comp_label = info.get('shortName') or company_name or sym
 
     # 1. UPCOMING EVENTS ONLY (>= today)
     upcoming_ev = []
@@ -203,7 +269,6 @@ def get_full_intel(sym, cmp_price, company_name=''):
             q_dt = latest.get('date', '')
             prom = latest.get('pr_and_prgrp', '')
             pub_tot = latest.get('public_val', '')
-            # Fetch detailed category breakdown if available via top-corp-info
             top = s.get('https://www.nseindia.com/api/top-corp-info', params={'symbol': sym, 'market': 'equities'}, timeout=8).json()
             shp = top.get('shareholding_patterns', {}).get('data', {})
             fii = dii = ret = ''
@@ -227,7 +292,6 @@ def get_full_intel(sym, cmp_price, company_name=''):
     except Exception:
         pass
     if not sh_str:
-        # Separate FII vs DII (Mutual Funds + Domestic Inst) via yfinance major_holders / mutualfund_holders / institutional_holders
         try:
             ins = info.get('heldPercentInsiders')
             inst = info.get('heldPercentInstitutions')
@@ -239,14 +303,9 @@ def get_full_intel(sym, cmp_price, company_name=''):
                 if mf_pct is not None and 0 < mf_pct < tot_inst_p:
                     dii_p = round(mf_pct, 2)
                     fii_p = round(max(0.0, tot_inst_p - dii_p), 2)
+                    sh_str = f"Promoter: <b>{prom_p}%</b> | FII: <b>{fii_p}%</b> | DII (MF): <b>{dii_p}%</b> | Retail: <b>{round(max(0.0, 100.0 - prom_p - tot_inst_p), 2)}%</b>"
                 else:
-                    dii_p = None
-                    fii_p = None
-                ret_p = round(max(0.0, 100.0 - prom_p - tot_inst_p), 2)
-                if fii_p is not None:
-                    sh_str = f"Promoter: <b>{prom_p}%</b> | FII: <b>{fii_p}%</b> | DII (MF): <b>{dii_p}%</b> | Retail: <b>{ret_p}%</b>"
-                else:
-                    sh_str = f"Promoter: <b>{prom_p}%</b> | Inst (FII+DII): <b>{tot_inst_p}%</b> | Retail: <b>{ret_p}%</b>"
+                    sh_str = f"Promoter: <b>{prom_p}%</b> | Inst (FII+DII): <b>{tot_inst_p}%</b> | Retail: <b>{round(max(0.0, 100.0 - prom_p - tot_inst_p), 2)}%</b>"
         except Exception:
             pass
     if not sh_str:
@@ -270,7 +329,7 @@ def get_full_intel(sym, cmp_price, company_name=''):
     headlines = []
     broker_headlines = []
     try:
-        q_str = quote(f'{company_name or sym} share price target OR news')
+        q_str = quote(f'{comp_label} NSE share price target OR news')
         rss_url = f'https://news.google.com/rss/search?q={q_str}&hl=en-IN&gl=IN&ceid=IN:en'
         xml_txt = requests.get(rss_url, headers={'User-Agent': 'Mozilla/5.0'}, timeout=8).text
         root = ET.fromstring(xml_txt)
@@ -314,7 +373,8 @@ def get_full_intel(sym, cmp_price, company_name=''):
     except Exception:
         pass
 
-    return event_str, div_str, res_str, sh_str, tgt_str, filings, headlines
+    prof, rat, pros_s, cons_s = get_company_profile_ratings_pros_cons(sym, info, comp_label)
+    return event_str, div_str, res_str, sh_str, tgt_str, filings, headlines, prof, rat, pros_s, cons_s
 
 def run_command(cmd, query=''):
     cmd = cmd.lower().strip()
@@ -350,7 +410,7 @@ def analyze_stock(query):
     alerts = json.load(open(ALERTS_FILE)) if os.path.exists(ALERTS_FILE) else {}
     alerts[sym] = {'buy': m['buy'], 'sl': m['sl'], 't1': m['t1'], 't2': m['t2'], 'eod': '15:15'}
     json.dump(alerts, open(ALERTS_FILE, 'w'))
-    ev, dv, rs, sh, tgt, filings, news_items = get_full_intel(sym, m['cmp'], query)
+    ev, dv, rs, sh, tgt, filings, news_items, prof, rat, pros_s, cons_s = get_full_intel(sym, m['cmp'], query)
     filings_block = '\n'.join(f'• 🏛️ NSE Filing: {x}' for x in filings) if filings else '• 🏛️ NSE Filing: No new filings today'
     news_block = '\n'.join(f'• 📰 {x}' for x in news_items) if news_items else '• 📰 No fresh headlines in last 45 days'
     msg = (
@@ -374,7 +434,12 @@ def analyze_stock(query):
         f"• 👥 Shareholding: {sh}\n"
         f"• 🎯 Brokerage Targets: {tgt}\n"
         f"{filings_block}\n"
-        f"{news_block}"
+        f"{news_block}\n\n"
+        f"<b>5️⃣ BUSINESS PROFILE, CREDIT RATINGS, PROS &amp; CONS</b>\n"
+        f"• 🏢 Profile: {prof}\n"
+        f"• 🏅 Credit Rating: {rat}\n"
+        f"• ✅ Pros: {pros_s}\n"
+        f"• ⚠️ Cons: {cons_s}"
     )
     send_msg(msg)
 
