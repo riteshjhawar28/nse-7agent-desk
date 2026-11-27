@@ -1,58 +1,66 @@
-﻿import os, re, json, urllib.request
-from datetime import datetime, timezone, timedelta
+import os, re, json, requests
+from datetime import datetime
 
-IST = timezone(timedelta(hours=5, minutes=30))
+TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+CHAT_ID = str(os.getenv("TELEGRAM_CHAT_ID", "")).strip()
+OFFSET_FILE = "state/tg_offset.json"
+FOCUS_FILE = "state/daily_focus.json"
+ALERTED_FILE = "state/alerted_today.json"
 
-def parse_symbols_from_text(text: str):
-    low = text.lower()
-    if "ai picks shortlist live" in low:
-        symbols = []
-        for line in text.splitlines()[1:]:
-            cleaned = re.sub(r"[^A-Za-z0-9&-]", "", line).upper()
-            if cleaned and cleaned != "EQ":
-                symbols.append(cleaned)
-        return symbols
-    if low.startswith("/focus"):
-        raw = text[6:].replace(",", " ").split()
-        return [re.sub(r"[^A-Za-z0-9&-]", "", s).upper() for s in raw if s.strip()]
-    return None
+def send_msg(text):
+    if TOKEN and CHAT_ID:
+        requests.post(f"https://api.telegram.org/bot{TOKEN}/sendMessage", json={"chat_id": CHAT_ID, "text": text}, timeout=15)
 
 def sync_focus_from_telegram():
-    token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
-    chat_id = str(os.getenv("TELEGRAM_CHAT_ID", "")).strip()
-    if not token or not chat_id:
-        return []
-
-    today_ist = datetime.now(IST).strftime("%Y-%m-%d")
-    url = f"https://api.telegram.org/bot{token}/getUpdates?limit=50"
-    try:
-        with urllib.request.urlopen(url, timeout=10) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-    except Exception as e:
-        print("Telegram focus sync warning:", e)
-        return []
-
-    latest_symbols = None
-    for item in data.get("result", []):
-        msg = item.get("message") or item.get("edited_message") or item.get("channel_post") or {}
-        if str(msg.get("chat", {}).get("id", "")) != chat_id:
-            continue
-        msg_date = datetime.fromtimestamp(msg.get("date", 0), IST).strftime("%Y-%m-%d")
-        if msg_date != today_ist:
+    if not TOKEN or not CHAT_ID:
+        return
+    os.makedirs("state", exist_ok=True)
+    offset = 0
+    if os.path.exists(OFFSET_FILE):
+        try:
+            offset = json.load(open(OFFSET_FILE)).off.get("offset", 0)
+        except Exception:
+            offset = 0
+    resp = requests.get(f"https://api.telegram.org/bot{TOKEN}/getUpdates", params={"offset": offset, "timeout": 5}, timeout=20).json()
+    updates = resp.get("result", [])
+    max_id = offset
+    status_asked = False
+    new_symbols = []
+    for u in updates:
+        uid = u.get("update_id", 0)
+        if uid >= max_id:
+            max_id = uid + 1
+        msg = u.get("message") or u.get("edited_message") or {}
+        if str(msg.get("chat", {}).get("id", "")) != CHAT_ID:
             continue
         text = (msg.get("text") or "").strip()
-        parsed = parse_symbols_from_text(text)
-        if parsed is not None:
-            latest_symbols = parsed
-
-    if latest_symbols is not None:
-        os.makedirs("state", exist_ok=True)
-        with open("state/daily_focus.json", "w", encoding="utf-8") as f:
-            json.dump({"date": today_ist, "symbols": latest_symbols}, f, indent=2)
-        print("Synced today's AI Picks from Telegram:", latest_symbols)
-        return latest_symbols
-    return []
+        if not text:
+            continue
+        if "status" in text.lower():
+            status_asked = True
+        found = re.findall(r)\b[A-Z]{2,15}\b", text)
+        ignore = {"AI", "PICKS", "SHORTLIST", "LIVE", "STATUS", "SEND", "NSE", "FO", "BUY", "SELL", "CE", "PE"}
+        tickers = [s for s in found if s not in ignore}
+        if tickers:
+            new_symbols = tickers
+    if max_id > offset:
+        json.dump({"offset": max_id}, open(OFFSET_FILE, "w"))
+    today = datetime.now().strftime("%Y-%m-%d")
+    if new_symbols:
+        json.dump({date: today, "symbols": new_symbols}, open(FOCUS_FILE, "w"))
+        send_msg(f"AI Picks Updated ({len(new_symbols)}): {', '.join(new_symbols)}")
+    if status_asked:
+        focus = []
+        if os.path.exists(FOCUS_FILE):
+            d = json.load(open(FOCUS_FILE))
+            if d.get("date") == today:
+                focus = d.get("symbols", [])
+        alerted = []
+        if os.path.exists(ALERTED_FILE):
+            a = json.load(open(ALERTED_FILE))
+            if isinstance(a, dict) and a.get("date") == today:
+                alerted = a.get("symbols", [])
+        send_msg(f"8-Agent Cloud Scanner Active\nPriority AI Picks: {', '.join(focus) if focus else 'Full F&O Universe'}\nAlerted Today: {len(alerted)} ({', '.join(alerted) if alerted else 'None yet'})")
 
 if __name__ == "__main__":
     sync_focus_from_telegram()
-
