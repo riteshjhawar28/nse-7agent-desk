@@ -1,8 +1,6 @@
 name: Agent-9 24x7 Telegram Analyst
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '*/5 * * * *'
 permissions:
   contents: write
 concurrency:
@@ -21,9 +19,8 @@ jobs:
           TZ: Asia/Kolkata
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: |
-          python scripts/desk_control.py
-          python -m scripts.telegram_focus_sync
+          AGENT9_WEBHOOK_URL: ${{ secrets.AGENT9_WEBHOOK_URL }}
+        run: python scripts/agent9_session.py
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
