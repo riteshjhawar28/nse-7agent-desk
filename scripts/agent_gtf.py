@@ -276,7 +276,7 @@ def detect_gtf_zones(df: pd.DataFrame, max_base: int = 5, lookback: int = 120) -
         return raw_zones
 
     i = 1
-    while i < n - 2:
+    while i < n - 1:
         if not sub["is_exciting"].iloc[i]:
             i += 1
             continue
@@ -288,33 +288,62 @@ def detect_gtf_zones(df: pd.DataFrame, max_base: int = 5, lookback: int = 120) -
             b_end += 1
 
         base_count = b_end - b_start
-        if base_count == 0 or b_end >= n:
+        if b_end >= n:
             i += 1
             continue
 
         leg_out = sub.iloc[b_end]
         if not leg_out["is_exciting"]:
-            i = b_end
+            i = max(i + 1, b_end)
             continue
 
-        base_slice = sub.iloc[b_start:b_end]
+        # Episode-4: Support both standard (1-5 base candles) and 0-base explosive reversal pairs
+        if base_count == 0:
+            is_valid_zero_base = (
+                (leg_in["is_red"] and leg_out["is_green"] and leg_out["Close"] > leg_in["High"])
+                or (leg_in["is_green"] and leg_out["is_red"] and leg_out["Close"] < leg_in["Low"])
+            )
+            if not is_valid_zero_base:
+                i += 1
+                continue
+
+        base_slice = sub.iloc[b_start:b_end] if base_count > 0 else sub.iloc[i:b_end + 1]
         post_slice = sub.iloc[b_end + 1:]
 
         if leg_out["is_green"] and leg_out["Close"] > max(leg_in["Open"], leg_in["Close"]):
             if leg_out["body_size"] < 0.9 * leg_in["body_size"]:
-                i = b_end
+                i = max(i + 1, b_end)
                 continue
             pattern = "DBR" if leg_in["is_red"] else "RBR"
-            proximal = float(base_slice[["Open", "Close"]].max().max())
-            distal = float(base_slice["Low"].min())
+            is_explosive = leg_out["body_size"] >= (1.8 * leg_out["atr14"])
+
+            if base_count == 0:
+                proximal = float(min(leg_in["Close"], leg_out["Open"]))
+                distal = float(min(leg_in["Low"], leg_out["Low"]))
+            else:
+                # Episode-4/5: Wick-to-Wick proximal for narrow 1-base explosive zones; Body-to-Wick otherwise
+                base_range = float(base_slice["High"].max() - base_slice["Low"].min())
+                if base_count == 1 and is_explosive and base_range <= 0.85 * float(leg_out["atr14"]):
+                    proximal = float(base_slice["High"].max())
+                else:
+                    proximal = float(base_slice[["Open", "Close"]].max().max())
+
+                # Episode-4 Exceptional Marking: Reversal checks Leg-In+Base+Leg-Out; Continuous checks Base+Leg-Out
+                if pattern == "DBR":
+                    distal = float(min(base_slice["Low"].min(), leg_in["Low"], leg_out["Low"]))
+                else:
+                    distal = float(min(base_slice["Low"].min(), leg_out["Low"]))
 
             if proximal > distal:
                 if len(post_slice) > 0 and post_slice["Low"].min() < distal:
-                    i = b_end
+                    i = max(i + 1, b_end)
                     continue
                 touches = int((post_slice["Low"] <= proximal).sum()) if len(post_slice) > 0 else 0
                 if touches == 0:
-                    score, tags = score_zone(sub, b_end, base_count, touches, proximal, distal, "DEMAND")
+                    eff_base = max(1, base_count)
+                    score, tags = score_zone(sub, b_end, eff_base, touches, proximal, distal, "DEMAND")
+                    if base_count == 0:
+                        tags.append("2-Candle")
                     if pattern == "DBR":
                         score = round(score + 0.5, 1)
                         tags.append("Reversal")
@@ -333,19 +362,36 @@ def detect_gtf_zones(df: pd.DataFrame, max_base: int = 5, lookback: int = 120) -
 
         elif leg_out["is_red"] and leg_out["Close"] < min(leg_in["Open"], leg_in["Close"]):
             if leg_out["body_size"] < 0.9 * leg_in["body_size"]:
-                i = b_end
+                i = max(i + 1, b_end)
                 continue
             pattern = "RBD" if leg_in["is_green"] else "DBD"
-            proximal = float(base_slice[["Open", "Close"]].min().min())
-            distal = float(base_slice["High"].max())
+            is_explosive = leg_out["body_size"] >= (1.8 * leg_out["atr14"])
+
+            if base_count == 0:
+                proximal = float(max(leg_in["Close"], leg_out["Open"]))
+                distal = float(max(leg_in["High"], leg_out["High"]))
+            else:
+                base_range = float(base_slice["High"].max() - base_slice["Low"].min())
+                if base_count == 1 and is_explosive and base_range <= 0.85 * float(leg_out["atr14"]):
+                    proximal = float(base_slice["Low"].min())
+                else:
+                    proximal = float(base_slice[["Open", "Close"]].min().min())
+
+                if pattern == "RBD":
+                    distal = float(max(base_slice["High"].max(), leg_in["High"], leg_out["High"]))
+                else:
+                    distal = float(max(base_slice["High"].max(), leg_out["High"]))
 
             if distal > proximal:
                 if len(post_slice) > 0 and post_slice["High"].max() > distal:
-                    i = b_end
+                    i = max(i + 1, b_end)
                     continue
                 touches = int((post_slice["High"] >= proximal).sum()) if len(post_slice) > 0 else 0
                 if touches == 0:
-                    score, tags = score_zone(sub, b_end, base_count, touches, proximal, distal, "SUPPLY")
+                    eff_base = max(1, base_count)
+                    score, tags = score_zone(sub, b_end, eff_base, touches, proximal, distal, "SUPPLY")
+                    if base_count == 0:
+                        tags.append("2-Candle")
                     if pattern == "RBD":
                         score = round(score + 0.5, 1)
                         tags.append("Reversal")
@@ -362,7 +408,7 @@ def detect_gtf_zones(df: pd.DataFrame, max_base: int = 5, lookback: int = 120) -
                         "time": str(sub.index[b_end])
                     })
 
-        i = b_end
+        i = max(i + 1, b_end)
 
     return merge_lotl_zones(raw_zones)
 
@@ -876,6 +922,7 @@ def analyze_single_symbol(
                 allowed_dir = "BOTH"
 
         ltf_zones = detect_gtf_zones(df_15m, max_base=5, lookback=120)
+        itf_zones = detect_gtf_zones(df_75m, max_base=5, lookback=80)
         sector_aligned = False
         if allowed_dir in ("DEMAND", "SUPPLY"):
             sector_aligned = check_sector_alignment(clean_sym, allowed_dir, sector_cache)
@@ -887,6 +934,16 @@ def analyze_single_symbol(
             if sector_aligned and "Sector-Aligned" not in z["tags"]:
                 z["score"] = round(z["score"] + 2.0, 1)
                 z["tags"].append("Sector-Aligned")
+
+            # Episode-5 HTF Confluence: +1.5 pts if 15m zone sits inside a fresh 75m zone of same direction
+            htf_supported = any(
+                iz["type"] == z["type"]
+                and min(iz["proximal"], iz["distal"]) <= z["proximal"] <= max(iz["proximal"], iz["distal"])
+                for iz in itf_zones
+            )
+            if htf_supported and "75m-Zone" not in z["tags"]:
+                z["score"] = round(z["score"] + 1.5, 1)
+                z["tags"].append("75m-Zone")
 
             if z["score"] < 6.0:
                 continue
