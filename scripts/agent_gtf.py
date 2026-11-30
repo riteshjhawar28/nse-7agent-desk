@@ -452,27 +452,128 @@ def check_sector_alignment(clean_sym: str, allowed_dir: str, sector_cache: dict)
     return False
 
 
-def build_fno_spread_suggestion(clean_sym: str, cmp: float, side: str) -> str:
-    expiry = get_last_tuesday_expiry()
-    if not NSEPYTHON_AVAILABLE:
-        return f"📅 <b>Expiry:</b> {expiry} | ATM/OTM Debit Spread (Cap ≤₹{int(MAX_CAPITAL_INR)}, Max SL ₹{int(RISK_PER_TRADE_INR)})"
+_NSE_SESSION = None
+_LOT_SIZE_CACHE = {}
 
+
+def get_nse_session() -> requests.Session:
+    global _NSE_SESSION
+    if _NSE_SESSION is not None:
+        return _NSE_SESSION
+    sess = requests.Session()
+    sess.headers.update({
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        "Accept": "application/json, text/plain, */*",
+        "Accept-Language": "en-US,en;q=0.9",
+        "Referer": "https://www.nseindia.com/option-chain"
+    })
     try:
-        oc = nse_optionchain_scrapper(clean_sym)
-        records = oc.get("records", {}).get("data", [])
-        strikes = sorted({r["strikePrice"] for r in records if r.get("expiryDate") == expiry})
-        if strikes:
-            atm = min(strikes, key=lambda s: abs(s - cmp))
-            idx = strikes.index(atm)
-            if side == "DEMAND" and idx + 1 < len(strikes):
-                otm = strikes[idx + 1]
-                return f"🧾 <b>F&O Spread ({expiry}):</b> BUY {atm} CE + SELL {otm} CE (Cap ≤₹{int(MAX_CAPITAL_INR)} | Max SL ₹{int(RISK_PER_TRADE_INR)})"
-            elif side == "SUPPLY" and idx - 1 >= 0:
-                otm = strikes[idx - 1]
-                return f"🧾 <b>F&O Spread ({expiry}):</b> BUY {atm} PE + SELL {otm} PE (Cap ≤₹{int(MAX_CAPITAL_INR)} | Max SL ₹{int(RISK_PER_TRADE_INR)})"
+        sess.get("https://www.nseindia.com", timeout=8)
+        sess.get("https://www.nseindia.com/option-chain", timeout=8)
     except Exception:
         pass
-    return f"📅 <b>Expiry:</b> {expiry} | ATM/OTM Debit Spread (Cap ≤₹{int(MAX_CAPITAL_INR)}, Max SL ₹{int(RISK_PER_TRADE_INR)})"
+    _NSE_SESSION = sess
+    return sess
+
+
+def fetch_lot_sizes() -> dict:
+    global _LOT_SIZE_CACHE
+    if _LOT_SIZE_CACHE:
+        return _LOT_SIZE_CACHE
+    try:
+        url = "https://nsearchives.nseindia.com/content/fo/fo_mktlots.csv"
+        resp = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=8)
+        if resp.status_code == 200:
+            for line in resp.text.splitlines()[1:]:
+                parts = [p.strip() for p in line.split(",")]
+                if len(parts) >= 3:
+                    sym = parts[1].upper()
+                    for val in parts[2:]:
+                        if val.isdigit() and int(val) > 0:
+                            _LOT_SIZE_CACHE[sym] = int(val)
+                            break
+    except Exception:
+        pass
+    return _LOT_SIZE_CACHE
+
+
+def build_fno_spread_suggestion(clean_sym: str, cmp: float, side: str) -> str:
+    expiry = get_last_tuesday_expiry()
+    lot_map = fetch_lot_sizes()
+    lot_size = lot_map.get(clean_sym, 0)
+
+    try:
+        sess = get_nse_session()
+        url = f"https://www.nseindia.com/api/option-chain-equities?symbol={clean_sym}"
+        resp = sess.get(url, timeout=8)
+        if resp.status_code != 200:
+            return f"🧾 <b>F&O Spread ({expiry}):</b> NIL"
+
+        records = resp.json().get("records", {}).get("data", [])
+        exp_rows = [r for r in records if r.get("expiryDate") == expiry]
+        if not exp_rows:
+            return f"🧾 <b>F&O Spread ({expiry}):</b> NIL"
+
+        strikes = sorted({r["strikePrice"] for r in exp_rows})
+        if not strikes:
+            return f"🧾 <b>F&O Spread ({expiry}):</b> NIL"
+
+        atm = min(strikes, key=lambda s: abs(s - cmp))
+        idx = strikes.index(atm)
+
+        def get_leg_ltp(strike_val: float, opt_type: str) -> float:
+            for r in exp_rows:
+                if r.get("strikePrice") == strike_val and opt_type in r:
+                    ltp = float(r[opt_type].get("lastPrice") or 0)
+                    if ltp <= 0:
+                        bid = float(r[opt_type].get("bidprice") or 0)
+                        ask = float(r[opt_type].get("askPrice") or 0)
+                        if bid > 0 and ask > 0:
+                            ltp = round((bid + ask) / 2, 2)
+                    return ltp
+            return 0.0
+
+        if side == "DEMAND" and idx + 1 < len(strikes):
+            otm = strikes[idx + 1]
+            buy_ltp = get_leg_ltp(atm, "CE")
+            sell_ltp = get_leg_ltp(otm, "CE")
+            net_debit = round(buy_ltp - sell_ltp, 2)
+            if buy_ltp > 0 and sell_ltp > 0 and net_debit > 0:
+                total_cost = round(net_debit * lot_size, 0) if lot_size > 0 else 0
+                if lot_size > 0 and total_cost <= MAX_CAPITAL_INR:
+                    return (
+                        f"🧾 <b>F&O Bull Call Spread ({expiry} | Lot {lot_size}):</b>\n"
+                        f"   • BUY <b>{int(atm)} CE</b> @ ₹{buy_ltp:.2f} | SELL <b>{int(otm)} CE</b> @ ₹{sell_ltp:.2f}\n"
+                        f"   • Net Debit: ₹{net_debit:.2f}/sh | Total Capital & Max Risk: <b>₹{int(total_cost)}</b>"
+                    )
+                elif lot_size == 0:
+                    return (
+                        f"🧾 <b>F&O Bull Call Spread ({expiry}):</b>\n"
+                        f"   • BUY <b>{int(atm)} CE</b> @ ₹{buy_ltp:.2f} | SELL <b>{int(otm)} CE</b> @ ₹{sell_ltp:.2f} (Net Debit: ₹{net_debit:.2f}/sh)"
+                    )
+
+        elif side == "SUPPLY" and idx - 1 >= 0:
+            otm = strikes[idx - 1]
+            buy_ltp = get_leg_ltp(atm, "PE")
+            sell_ltp = get_leg_ltp(otm, "PE")
+            net_debit = round(buy_ltp - sell_ltp, 2)
+            if buy_ltp > 0 and sell_ltp > 0 and net_debit > 0:
+                total_cost = round(net_debit * lot_size, 0) if lot_size > 0 else 0
+                if lot_size > 0 and total_cost <= MAX_CAPITAL_INR:
+                    return (
+                        f"🧾 <b>F&O Bear Put Spread ({expiry} | Lot {lot_size}):</b>\n"
+                        f"   • BUY <b>{int(atm)} PE</b> @ ₹{buy_ltp:.2f} | SELL <b>{int(otm)} PE</b> @ ₹{sell_ltp:.2f}\n"
+                        f"   • Net Debit: ₹{net_debit:.2f}/sh | Total Capital & Max Risk: <b>₹{int(total_cost)}</b>"
+                    )
+                elif lot_size == 0:
+                    return (
+                        f"🧾 <b>F&O Bear Put Spread ({expiry}):</b>\n"
+                        f"   • BUY <b>{int(atm)} PE</b> @ ₹{buy_ltp:.2f} | SELL <b>{int(otm)} PE</b> @ ₹{sell_ltp:.2f} (Net Debit: ₹{net_debit:.2f}/sh)"
+                    )
+    except Exception:
+        pass
+
+    return f"🧾 <b>F&O Spread ({expiry}):</b> NIL"
 
 
 def render_gtf_chart(
