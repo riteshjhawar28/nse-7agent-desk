@@ -760,7 +760,7 @@ def analyze_single_symbol(
                 z["score"] = round(z["score"] + 2.0, 1)
                 z["tags"].append("Sector-Aligned")
 
-            if z["score"] < 5.0:
+            if z["score"] < 6.5:
                 continue
 
             prox, dist = z["proximal"], z["distal"]
