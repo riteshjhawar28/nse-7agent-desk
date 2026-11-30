@@ -1,524 +1,451 @@
 ﻿import os
-import io
-import csv
+import re
 import json
 import time
-import calendar
-import requests
-import pandas as pd
+import math
+import datetime as dt
 import numpy as np
+import pandas as pd
 import yfinance as yf
-import mplfinance as mpf
-import matplotlib.pyplot as plt
-from matplotlib.patches import Rectangle
-from datetime import datetime, date, timezone, timedelta
+import requests
 
 try:
-    from nsepython import nse_optionchain_scrapper, fnolist
-    NSEPYTHON_AVAILABLE = True
-except Exception:
-    NSEPYTHON_AVAILABLE = False
+    from curl_cffi import requests as cffi_requests
+    HAS_CFFI = True
+except ImportError:
+    HAS_CFFI = False
 
-IST = timezone(timedelta(hours=5, minutes=30))
+TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "").strip()
 
-TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
-TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
+MIN_GTF_SCORE = float(os.getenv("MIN_GTF_SCORE", "6.0"))
+MAX_DAILY_ALERTS = int(os.getenv("MAX_DAILY_ALERTS", "2"))
 RISK_PER_TRADE_INR = float(os.getenv("RISK_PER_TRADE_INR", "1000"))
 MAX_CAPITAL_INR = float(os.getenv("MAX_CAPITAL_INR", "30000"))
 
-STATE_FILE = "gtf_alerted_zones.json"
-ACTIVE_TRADES_FILE = "gtf_active_trades.json"
-JOURNAL_FILE = "gtf_trade_journal.csv"
-EOD_SUMMARY_STATE = "gtf_eod_sent.json"
+STATE_FILE = os.path.join("state", "gtf_alerts_sent.json")
+SYMBOLS_FILE = os.path.join("data", "fno_symbols.txt")
 
-SECTOR_MAP = {
-    "HDFCBANK": "^NSEBANK", "ICICIBANK": "^NSEBANK", "SBIN": "^NSEBANK",
-    "AXISBANK": "^NSEBANK", "KOTAKBANK": "^NSEBANK", "INDUSINDBK": "^NSEBANK",
-    "BANKBARODA": "^NSEBANK", "PNB": "^NSEBANK", "FEDERALBNK": "^NSEBANK",
-    "IDFCFIRSTB": "^NSEBANK", "AUBANK": "^NSEBANK", "BANDHANBNK": "^NSEBANK",
-    "INFY": "^CNXIT", "TCS": "^CNXIT", "WIPRO": "^CNXIT", "HCLTECH": "^CNXIT",
-    "TECHM": "^CNXIT", "LTIM": "^CNXIT", "PERSISTENT": "^CNXIT", "COFORGE": "^CNXIT",
-    "MPHASIS": "^CNXIT", "KPITTECH": "^CNXIT",
-    "MARUTI": "^CNXAUTO", "TATAMOTORS": "^CNXAUTO", "M&M": "^CNXAUTO",
-    "BAJAJ-AUTO": "^CNXAUTO", "EICHERMOT": "^CNXAUTO", "HEROMOTOCO": "^CNXAUTO",
-    "TVSMOTOR": "^CNXAUTO", "ASHOKLEY": "^CNXAUTO", "BHARATFORG": "^CNXAUTO",
-    "TATASTEEL": "^CNXMETAL", "HINDALCO": "^CNXMETAL", "JSWSTEEL": "^CNXMETAL",
-    "VEDL": "^CNXMETAL", "NMDC": "^CNXMETAL", "SAIL": "^CNXMETAL", "NATIONALUM": "^CNXMETAL",
-    "JINDALSTEL": "^CNXMETAL", "APLAPOLLO": "^CNXMETAL", "HINDZINC": "^CNXMETAL",
-    "SUNPHARMA": "^CNXPHARMA", "CIPLA": "^CNXPHARMA", "DRREDDY": "^CNXPHARMA",
-    "DIVISLAB": "^CNXPHARMA", "LUPIN": "^CNXPHARMA", "AUROPHARMA": "^CNXPHARMA",
-    "BIOCON": "^CNXPHARMA", "ZYDUSLIFE": "^CNXPHARMA", "TORNTPHARM": "^CNXPHARMA",
-    "ITC": "^CNXFMCG", "HINDUNILVR": "^CNXFMCG", "NESTLEIND": "^CNXFMCG",
-    "BRITANNIA": "^CNXFMCG", "TATACONSUM": "^CNXFMCG", "DABUR": "^CNXFMCG",
-    "MARICO": "^CNXFMCG", "COLPAL": "^CNXFMCG", "GODREJCP": "^CNXFMCG", "VBL": "^CNXFMCG",
-    "RELIANCE": "^CNXENERGY", "NTPC": "^CNXENERGY", "POWERGRID": "^CNXENERGY",
-    "ONGC": "^CNXENERGY", "BPCL": "^CNXENERGY", "TATAPOWER": "^CNXENERGY",
-    "IOC": "^CNXENERGY", "HINDPETRO": "^CNXENERGY", "GAIL": "^CNXENERGY",
-    "DLF": "^CNXREALTY", "GODREJPROP": "^CNXREALTY", "OBEROIRLTY": "^CNXREALTY",
-    "PHOENIXLTD": "^CNXREALTY", "PRESTIGE": "^CNXREALTY", "LODHA": "^CNXREALTY"
-}
-
-FALLBACK_FNO_SYMBOLS = [
-    "RELIANCE", "HDFCBANK", "ICICIBANK", "INFY", "TCS", "SBIN", "AXISBANK",
-    "KOTAKBANK", "LT", "BAJFINANCE", "MARUTI", "TATAMOTORS", "M&M",
-    "SUNPHARMA", "APOLLOHOSP", "TATASTEEL", "HINDALCO", "JSWSTEEL",
-    "NTPC", "POWERGRID", "BEL", "HAL", "TRENT", "BHARTIARTL", "ADANIENT",
-    "DLF", "ITC", "HINDUNILVR", "WIPRO", "HCLTECH", "BAJAJ-AUTO", "CIPLA"
+DEFAULT_SYMBOLS = [
+    "RELIANCE.NS", "TCS.NS", "HDFCBANK.NS", "ICICIBANK.NS", "INFY.NS",
+    "SBIN.NS", "BHARTIARTL.NS", "ITC.NS", "LT.NS", "AXISBANK.NS",
+    "KOTAKBANK.NS", "BAJFINANCE.NS", "MARUTI.NS", "TATAMOTORS.NS", "SUNPHARMA.NS",
+    "M&M.NS", "NTPC.NS", "POWERGRID.NS", "TATASTEEL.NS", "HINDALCO.NS",
+    "JSWSTEEL.NS", "ADANIENT.NS", "ADANIPORTS.NS", "COALINDIA.NS", "ONGC.NS",
+    "WIPRO.NS", "HCLTECH.NS", "TECHM.NS", "DRREDDY.NS", "CIPLA.NS",
+    "DIVISLAB.NS", "EICHERMOT.NS", "HEROMOTOCO.NS", "TVSMOTOR.NS", "ASHOKLEY.NS",
+    "BANKBARODA.NS", "CANBK.NS", "PNB.NS", "UNIONBANK.NS", "FEDERALBNK.NS",
+    "IDFCFIRSTB.NS", "INDUSINDBK.NS", "AUBANK.NS", "PFC.NS", "RECLTD.NS",
+    "CHOLAFIN.NS", "SHRIRAMFIN.NS", "MUTHOOTFIN.NS", "DLF.NS", "GODREJPROP.NS"
 ]
 
+SECTOR_MAP = {
+    "SBIN": "^CNXPSUBANK", "BANKBARODA": "^CNXPSUBANK", "CANBK": "^CNXPSUBANK", "PNB": "^CNXPSUBANK",
+    "UNIONBANK": "^CNXPSUBANK", "INDIANB": "^CNXPSUBANK", "BANKINDIA": "^CNXPSUBANK", "MAHABANK": "^CNXPSUBANK",
+    "HDFCBANK": "^NSEBANK", "ICICIBANK": "^NSEBANK", "KOTAKBANK": "^NSEBANK", "AXISBANK": "^NSEBANK",
+    "INDUSINDBK": "^NSEBANK", "FEDERALBNK": "^NSEBANK", "IDFCFIRSTB": "^NSEBANK", "AUBANK": "^NSEBANK",
+    "BAJFINANCE": "NIFTY_FIN_SERVICE.NS", "BAJAJFINSV": "NIFTY_FIN_SERVICE.NS", "CHOLAFIN": "NIFTY_FIN_SERVICE.NS",
+    "SHRIRAMFIN": "NIFTY_FIN_SERVICE.NS", "MUTHOOTFIN": "NIFTY_FIN_SERVICE.NS", "PFC": "NIFTY_FIN_SERVICE.NS",
+    "RECLTD": "NIFTY_FIN_SERVICE.NS", "SBILIFE": "NIFTY_FIN_SERVICE.NS", "HDFCLIFE": "NIFTY_FIN_SERVICE.NS",
+    "TCS": "^CNXIT", "INFY": "^CNXIT", "WIPRO": "^CNXIT", "HCLTECH": "^CNXIT", "TECHM": "^CNXIT",
+    "LTIM": "^CNXIT", "COFORGE": "^CNXIT", "PERSISTENT": "^CNXIT", "MPHASIS": "^CNXIT",
+    "TATAMOTORS": "^CNXAUTO", "M&M": "^CNXAUTO", "MARUTI": "^CNXAUTO", "BAJAJ-AUTO": "^CNXAUTO",
+    "EICHERMOT": "^CNXAUTO", "HEROMOTOCO": "^CNXAUTO", "TVSMOTOR": "^CNXAUTO", "ASHOKLEY": "^CNXAUTO",
+    "SUNPHARMA": "^CNXPHARMA", "CIPLA": "^CNXPHARMA", "DRREDDY": "^CNXPHARMA", "DIVISLAB": "^CNXPHARMA",
+    "LUPIN": "^CNXPHARMA", "AUROPHARMA": "^CNXPHARMA", "TORNTPHARM": "^CNXPHARMA", "ZYDUSLIFE": "^CNXPHARMA",
+    "TATASTEEL": "^CNXMETAL", "HINDALCO": "^CNXMETAL", "JSWSTEEL": "^CNXMETAL", "VEDL": "^CNXMETAL",
+    "JINDALSTEL": "^CNXMETAL", "NMDC": "^CNXMETAL", "SAIL": "^CNXMETAL", "NATIONALUM": "^CNXMETAL",
+    "HINDUNILVR": "^CNXFMCG", "ITC": "^CNXFMCG", "NESTLEIND": "^CNXFMCG", "BRITANNIA": "^CNXFMCG",
+    "TATACONSUM": "^CNXFMCG", "GODREJCP": "^CNXFMCG", "DABUR": "^CNXFMCG", "MARICO": "^CNXFMCG",
+    "RELIANCE": "^CNXENERGY", "ONGC": "^CNXENERGY", "NTPC": "^CNXENERGY", "POWERGRID": "^CNXENERGY",
+    "COALINDIA": "^CNXENERGY", "BPCL": "^CNXENERGY", "IOC": "^CNXENERGY", "GAIL": "^CNXENERGY",
+    "DLF": "^CNXREALTY", "GODREJPROP": "^CNXREALTY", "OBEROIRLTY": "^CNXREALTY", "LODHA": "^CNXREALTY",
+    "PRESTIGE": "^CNXREALTY", "PHOENIXLTD": "^CNXREALTY"
+}
 
-def load_full_fno_universe() -> list[str]:
-    raw_symbols = []
-    for candidate_file in ("fno_symbols.json", "symbols.json", "fno_symbols.txt", "fno_list.txt"):
-        if os.path.exists(candidate_file):
-            try:
-                with open(candidate_file, "r") as f:
-                    if candidate_file.endswith(".json"):
-                        data = json.load(f)
-                        raw_symbols = data if isinstance(data, list) else data.get("symbols", [])
-                    else:
-                        raw_symbols = [line.strip() for line in f if line.strip()]
-                if raw_symbols:
-                    break
-            except Exception:
-                pass
 
-    if not raw_symbols and NSEPYTHON_AVAILABLE:
+def ist_now() -> dt.datetime:
+    return dt.datetime.utcnow() + dt.timedelta(hours=5, minutes=30)
+
+
+def load_symbols() -> list:
+    if os.path.exists(SYMBOLS_FILE):
+        with open(SYMBOLS_FILE, "r", encoding="utf-8") as f:
+            syms = [line.strip() for line in f if line.strip() and not line.startswith("#")]
+        if syms:
+            return [s if s.endswith(".NS") or s.startswith("^") else f"{s}.NS" for s in syms]
+    return DEFAULT_SYMBOLS
+
+
+def load_state() -> dict:
+    today_str = ist_now().strftime("%Y-%m-%d")
+    if os.path.exists(STATE_FILE):
         try:
-            raw_symbols = fnolist()
+            with open(STATE_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if data.get("date") == today_str:
+                return data
         except Exception:
-            raw_symbols = []
-
-    if not raw_symbols:
-        raw_symbols = FALLBACK_FNO_SYMBOLS
-
-    ban_set = fetch_nse_fo_ban_list()
-    excluded = {"NIFTY", "BANKNIFTY", "FINNIFTY", "MIDCPNIFTY", "NIFTYNXT50"} | ban_set
-
-    cleaned = []
-    seen = set()
-    for s in raw_symbols:
-        sym = str(s).replace(".NS", "").strip().upper()
-        if sym and sym not in excluded and sym not in seen:
-            seen.add(sym)
-            cleaned.append(sym)
-    return cleaned
+            pass
+    return {"date": today_str, "sent_keys": [], "count": 0}
 
 
-def fetch_nse_fo_ban_list() -> set[str]:
-    try:
-        url = "https://nsearchives.nseindia.com/content/fo/fo_secban.csv"
-        headers = {"User-Agent": "Mozilla/5.0"}
-        resp = requests.get(url, headers=headers, timeout=8)
-        if resp.status_code == 200:
-            banned = set()
-            for line in resp.text.splitlines()[1:]:
-                parts = [p.strip().upper() for p in line.split(",") if p.strip()]
-                if len(parts) >= 2:
-                    banned.add(parts[1])
-            return banned
-    except Exception:
-        pass
-    return set()
-
-
-def get_last_tuesday_expiry(ref_date: date | None = None) -> str:
-    d = ref_date or datetime.now(IST).date()
-    year, month = d.year, d.month
-    last_day = calendar.monthrange(year, month)[1]
-    dt = date(year, month, last_day)
-    while dt.weekday() != 1:
-        dt -= timedelta(days=1)
-    if dt < d:
-        month += 1
-        if month > 12:
-            month = 1
-            year += 1
-        last_day = calendar.monthrange(year, month)[1]
-        dt = date(year, month, last_day)
-        while dt.weekday() != 1:
-            dt -= timedelta(days=1)
-    return dt.strftime("%d-%b-%Y")
-
-
-def load_json(path: str, default):
-    if os.path.exists(path):
-        try:
-            with open(path, "r") as f:
-                return json.load(f)
-        except Exception:
-            return default
-    return default
-
-
-def save_json(path: str, data) -> None:
-    with open(path, "w") as f:
-        json.dump(data, f, indent=2)
-
-
-def append_journal(row: dict) -> None:
-    file_exists = os.path.exists(JOURNAL_FILE)
-    fieldnames = [
-        "date", "time_ist", "symbol", "side", "pattern", "score",
-        "entry", "sl", "target", "qty", "status", "pnl_inr"
-    ]
-    with open(JOURNAL_FILE, "a", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=fieldnames)
-        if not file_exists:
-            writer.writeheader()
-        writer.writerow(row)
-
-
-def send_telegram_alert(caption: str, chart_buf: io.BytesIO | None = None) -> None:
-    if not TELEGRAM_BOT_TOKEN or not TELEGRAM_CHAT_ID:
-        print("[GTF AGENT] Telegram credentials missing:\n", caption)
-        return
-
-    try:
-        if chart_buf is not None:
-            chart_buf.seek(0)
-            url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendPhoto"
-            files = {"photo": ("gtf_setup.png", chart_buf, "image/png")}
-            data = {
-                "chat_id": TELEGRAM_CHAT_ID,
-                "caption": caption[:1020],
-                "parse_mode": "HTML"
-            }
-            resp = requests.post(url, data=data, files=files, timeout=20)
-            if resp.status_code == 200:
-                return
-
-        url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
-        payload = {
-            "chat_id": TELEGRAM_CHAT_ID,
-            "text": caption,
-            "parse_mode": "HTML",
-            "disable_web_page_preview": True
-        }
-        requests.post(url, json=payload, timeout=15)
-    except Exception as e:
-        print(f"[GTF AGENT] Telegram delivery error: {e}")
+def save_state(state: dict):
+    os.makedirs(os.path.dirname(STATE_FILE), exist_ok=True)
+    with open(STATE_FILE, "w", encoding="utf-8") as f:
+        json.dump(state, f, indent=2)
 
 
 def add_indicators(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
     rng = (df["High"] - df["Low"]).replace(0, np.nan)
     body = (df["Close"] - df["Open"]).abs()
-    df["body_pct"] = (body / rng).fillna(0)
+    body_pct = (body / rng).fillna(0.0)
+
+    df["is_base"] = body_pct <= 0.50
+    df["is_exciting"] = body_pct > 0.50
     df["is_green"] = df["Close"] > df["Open"]
     df["is_red"] = df["Close"] < df["Open"]
-    df["body_size"] = body
-    tr = pd.concat([
-        (df["High"] - df["Low"]),
-        (df["High"] - df["Close"].shift(1)).abs(),
-        (df["Low"] - df["Close"].shift(1)).abs()
-    ], axis=1).max(axis=1)
-    df["atr14"] = tr.rolling(14).mean().bfill().fillna(rng)
-    df["is_exciting"] = (df["body_pct"] > 0.50) & (df["body_size"] >= 0.85 * df["atr14"])
-    df["is_base"] = ~df["is_exciting"]
-
     df["ema20"] = df["Close"].ewm(span=20, adjust=False).mean()
     df["ema50"] = df["Close"].ewm(span=50, adjust=False).mean()
-    df["sma50"] = df["Close"].rolling(50).mean()
+    df["sma50"] = df["Close"].rolling(50, min_periods=20).mean()
+    df["vol_ma20"] = df["Volume"].rolling(20, min_periods=5).mean().replace(0, np.nan)
 
+    # Episode-19: RSI(14) & Stochastic(14,3,3)
     delta = df["Close"].diff()
-    gain = delta.clip(lower=0).ewm(alpha=1 / 14, adjust=False).mean()
-    loss = (-delta.clip(upper=0)).ewm(alpha=1 / 14, adjust=False).mean()
+    gain = delta.clip(lower=0).ewm(alpha=1 / 14, min_periods=14, adjust=False).mean()
+    loss = (-delta.clip(upper=0)).ewm(alpha=1 / 14, min_periods=14, adjust=False).mean()
     rs = gain / loss.replace(0, np.nan)
-    df["rsi"] = (100 - (100 / (1 + rs))).fillna(50)
+    df["rsi14"] = (100 - (100 / (1 + rs))).fillna(50.0)
 
-    low14 = df["Low"].rolling(14).min()
-    high14 = df["High"].rolling(14).max()
-    df["stoch_k"] = (((df["Close"] - low14) / (high14 - low14).replace(0, np.nan)) * 100).fillna(50)
-    df["stoch_d"] = df["stoch_k"].rolling(3).mean().fillna(50)
+    low14 = df["Low"].rolling(14, min_periods=14).min()
+    high14 = df["High"].rolling(14, min_periods=14).max()
+    denom = (high14 - low14).replace(0, np.nan)
+    df["stoch_k"] = (((df["Close"] - low14) / denom) * 100).fillna(50.0)
     return df
 
 
-def resample_to_75m(df_15m: pd.DataFrame) -> pd.DataFrame:
-    df = df_15m.copy()
-    if df.index.tz is None:
-        df.index = df.index.tz_localize("UTC").tz_convert(IST)
-    else:
-        df.index = df.index.tz_convert(IST)
-
-    df_75 = df.resample("75min", offset="15min").agg({
-        "Open": "first",
-        "High": "max",
-        "Low": "min",
-        "Close": "last",
-        "Volume": "sum"
-    }).dropna()
-    return add_indicators(df_75)
+def is_zone_fresh(df_after: pd.DataFrame, side: str, proximal: float) -> bool:
+    if df_after.empty:
+        return True
+    if side == "DEMAND":
+        return float(df_after["Low"].min()) > proximal
+    return float(df_after["High"].max()) < proximal
 
 
-def get_itf_trend(df_itf: pd.DataFrame) -> str:
-    if len(df_itf) < 58:
+def detect_gtf_zones(df: pd.DataFrame, max_base: int = 4, lookback: int = 80) -> list:
+    zones = []
+    if len(df) < 15:
+        return zones
+
+    sub = df.tail(lookback).copy()
+    n = len(sub)
+
+    for b_end in range(2, n - 1):
+        leg_out = sub.iloc[b_end + 1]
+        if not leg_out["is_exciting"]:
+            continue
+
+        base_count = 0
+        idx = b_end
+        while idx >= 1 and sub.iloc[idx]["is_base"] and base_count < max_base:
+            base_count += 1
+            idx -= 1
+
+        if base_count == 0 or idx < 0:
+            continue
+
+        leg_in = sub.iloc[idx]
+        if not leg_in["is_exciting"]:
+            continue
+
+        b_start = idx + 1
+        base_slice = sub.iloc[b_start:b_end + 1]
+        after_slice = sub.iloc[b_end + 2:]
+
+        # Count consecutive exciting leg-out candles
+        legout_bars = 1
+        k = b_end + 2
+        while k < n and sub.iloc[k]["is_exciting"] and (sub.iloc[k]["is_green"] == leg_out["is_green"]):
+            legout_bars += 1
+            k += 1
+
+        vol_ratio = float(leg_out["Volume"] / leg_out["vol_ma20"]) if pd.notna(leg_out["vol_ma20"]) else 1.0
+        pre_bar = sub.iloc[max(0, b_start - 1)]
+
+        # DEMAND ZONE (DBR or RBR)
+        if leg_out["is_green"]:
+            proximal = float(base_slice[["Open", "Close"]].max().max())
+            base_low = float(base_slice["Low"].min())
+            legout_low = float(leg_out["Low"])
+            legin_low = float(leg_in["Low"])
+            # Episode-4 Exceptional Distal Rule
+            if leg_in["is_red"]:
+                distal = min(base_low, legin_low, legout_low)
+            else:
+                distal = min(base_low, legout_low)
+
+            if proximal <= distal:
+                continue
+            if not is_zone_fresh(after_slice, "DEMAND", proximal):
+                continue
+
+            # Episode-6 Closing Concept
+            if float(leg_out["Close"]) <= float(base_slice["High"].max()):
+                continue
+
+            pattern = "DBR" if leg_in["is_red"] else "RBR"
+            score = 3.0  # Freshness = 3
+            tags = [pattern, "Fresh"]
+
+            has_gap = float(leg_out["Open"]) > float(base_slice["High"].max())
+            if legout_bars >= 2 or has_gap:
+                score += 2.0
+                tags.append("2+LegOut" if legout_bars >= 2 else "GapOut")
+            else:
+                score += 1.0
+
+            if base_count <= 2:
+                score += 2.0
+                tags.append(f"{base_count}Base")
+            elif base_count <= 4:
+                score += 1.0
+                tags.append(f"{base_count}Base")
+
+            # Episode-12 & 13: EMA20/50 Crossover & Trending EMA20 Support
+            ema20 = float(leg_out["ema20"])
+            ema50 = float(leg_out["ema50"])
+            pre_idx = max(0, b_start - 1)
+            pre_ema20 = float(sub["ema20"].iloc[pre_idx])
+            pre_ema50 = float(sub["ema50"].iloc[pre_idx])
+
+            if pre_ema20 <= pre_ema50 and ema20 > ema50:
+                score += 1.0
+                tags.append("GoldenCross")
+
+            if ema20 > pre_ema20 and float(leg_out["Close"]) > ema20 and (distal * 0.997 <= ema20 <= proximal * 1.003):
+                score += 1.0
+                tags.append("EMA20-Support")
+
+            is_pro_gap = bool(has_gap and pre_bar["Close"] < pre_bar["Open"])
+            win_edge = round(float(min(leg_out["Open"], leg_out["Low"])), 2) if float(leg_out["Open"]) > proximal else round(proximal, 2)
+
+            zones.append({
+                "type": "DEMAND",
+                "proximal": round(proximal, 2),
+                "distal": round(distal, 2),
+                "window_edge": win_edge,
+                "is_pro_gap": is_pro_gap,
+                "score": round(score, 1),
+                "tags": tags,
+                "end_idx": b_end,
+                "legout_vol_ratio": round(vol_ratio, 2),
+            })
+
+        # SUPPLY ZONE (RBD or DBD)
+        elif leg_out["is_red"]:
+            proximal = float(base_slice[["Open", "Close"]].min().min())
+            base_high = float(base_slice["High"].max())
+            legout_high = float(leg_out["High"])
+            legin_high = float(leg_in["High"])
+            if leg_in["is_green"]:
+                distal = max(base_high, legin_high, legout_high)
+            else:
+                distal = max(base_high, legout_high)
+
+            if proximal >= distal:
+                continue
+            if not is_zone_fresh(after_slice, "SUPPLY", proximal):
+                continue
+
+            if float(leg_out["Close"]) >= float(base_slice["Low"].min()):
+                continue
+
+            pattern = "RBD" if leg_in["is_green"] else "DBD"
+            score = 3.0
+            tags = [pattern, "Fresh"]
+
+            has_gap = float(leg_out["Open"]) < float(base_slice["Low"].min())
+            if legout_bars >= 2 or has_gap:
+                score += 2.0
+                tags.append("2+LegOut" if legout_bars >= 2 else "GapOut")
+            else:
+                score += 1.0
+
+            if base_count <= 2:
+                score += 2.0
+                tags.append(f"{base_count}Base")
+            elif base_count <= 4:
+                score += 1.0
+                tags.append(f"{base_count}Base")
+
+            ema20 = float(leg_out["ema20"])
+            ema50 = float(leg_out["ema50"])
+            pre_idx = max(0, b_start - 1)
+            pre_ema20 = float(sub["ema20"].iloc[pre_idx])
+            pre_ema50 = float(sub["ema50"].iloc[pre_idx])
+
+            if pre_ema20 >= pre_ema50 and ema20 < ema50:
+                score += 1.0
+                tags.append("DeathCross")
+
+            if ema20 < pre_ema20 and float(leg_out["Close"]) < ema20 and (proximal * 0.997 <= ema20 <= distal * 1.003):
+                score += 1.0
+                tags.append("EMA20-Support")
+
+            is_pro_gap = bool(has_gap and pre_bar["Close"] > pre_bar["Open"])
+            win_edge = round(float(max(leg_out["Open"], leg_out["High"])), 2) if float(leg_out["Open"]) < proximal else round(proximal, 2)
+
+            zones.append({
+                "type": "SUPPLY",
+                "proximal": round(proximal, 2),
+                "distal": round(distal, 2),
+                "window_edge": win_edge,
+                "is_pro_gap": is_pro_gap,
+                "score": round(score, 1),
+                "tags": tags,
+                "end_idx": b_end,
+                "legout_vol_ratio": round(vol_ratio, 2),
+            })
+
+    return zones
+
+
+def merge_lotl_zones(zones: list) -> list:
+    """Episode-19 LOTL: Merge adjacent same-direction zones & protect against hidden origin traps."""
+    if len(zones) < 2:
+        return zones
+    merged = []
+    skip_indices = set()
+    for i, z1 in enumerate(zones):
+        if i in skip_indices:
+            continue
+        best = dict(z1)
+        best["tags"] = list(z1["tags"])
+        span1 = max(abs(z1["proximal"] - z1["distal"]), 0.05)
+        for j, z2 in enumerate(zones):
+            if i == j or j in skip_indices or z1["type"] != z2["type"]:
+                continue
+            if z1["type"] == "DEMAND" and z2["distal"] < z1["distal"] and (z1["distal"] - z2["proximal"]) <= 1.2 * span1:
+                best["distal"] = z2["distal"]
+                best["lotl_mid"] = round((z1["proximal"] + z2["distal"]) / 2.0, 2)
+                if "LOTL-Merged" not in best["tags"]:
+                    best["tags"].append("LOTL-Merged")
+                skip_indices.add(j)
+            elif z1["type"] == "SUPPLY" and z2["distal"] > z1["distal"] and (z2["proximal"] - z1["distal"]) <= 1.2 * span1:
+                best["distal"] = z2["distal"]
+                best["lotl_mid"] = round((z1["proximal"] + z2["distal"]) / 2.0, 2)
+                if "LOTL-Merged" not in best["tags"]:
+                    best["tags"].append("LOTL-Merged")
+                skip_indices.add(j)
+        merged.append(best)
+    return merged
+
+
+def get_itf_trend(df_75m: pd.DataFrame) -> str:
+    """Episode-13 GTF Advanced Trend Analysis (Zone Violation) with SMA50 fallback."""
+    if len(df_75m) < 30:
         return "SIDEWAYS"
-    sma_now = df_itf["sma50"].iloc[-1]
-    sma_7_back = df_itf["sma50"].iloc[-8]
-    price_now = df_itf["Close"].iloc[-1]
-    if pd.isna(sma_now) or pd.isna(sma_7_back) or price_now == 0:
-        return "SIDEWAYS"
 
-    pct_slope = ((sma_now - sma_7_back) / price_now) * 100
-    if pct_slope > 0.12:
+    sub = df_75m.tail(80).copy()
+    n = len(sub)
+    state = "SIDEWAYS"
+    active_dz = []
+    active_sz = []
+
+    for idx in range(2, n):
+        bar = sub.iloc[idx]
+        prev = sub.iloc[idx - 1]
+        prev2 = sub.iloc[idx - 2]
+
+        if prev["is_base"] and prev2["is_exciting"] and bar["is_exciting"]:
+            if bar["is_green"] and bar["Close"] > prev["High"]:
+                active_dz.append(float(min(prev["Low"], prev2["Low"], bar["Low"])))
+            elif bar["is_red"] and bar["Close"] < prev["Low"]:
+                active_sz.append(float(max(prev["High"], prev2["High"], bar["High"])))
+
+        breached_sz = [s for s in active_sz if bar["Close"] > s]
+        if breached_sz:
+            active_sz = [s for s in active_sz if bar["Close"] <= s]
+            distinct_sz = []
+            for s in sorted(breached_sz):
+                if not distinct_sz or abs(s - distinct_sz[-1]) / s > 0.005:
+                    distinct_sz.append(s)
+            for _ in distinct_sz:
+                if state == "DOWN":
+                    state = "SIDEWAYS"
+                elif state == "SIDEWAYS":
+                    state = "UP"
+
+        breached_dz = [d for d in active_dz if bar["Close"] < d]
+        if breached_dz:
+            active_dz = [d for d in active_dz if bar["Close"] >= d]
+            distinct_dz = []
+            for d in sorted(breached_dz, reverse=True):
+                if not distinct_dz or abs(d - distinct_dz[-1]) / d > 0.005:
+                    distinct_dz.append(d)
+            for _ in distinct_dz:
+                if state == "UP":
+                    state = "SIDEWAYS"
+                elif state == "SIDEWAYS":
+                    state = "DOWN"
+
+    if state != "SIDEWAYS":
+        return state
+
+    if len(df_75m) < 57:
+        return "SIDEWAYS"
+    sma_now = float(df_75m["sma50"].iloc[-1])
+    sma_7 = float(df_75m["sma50"].iloc[-7])
+    pct_chg = (sma_now - sma_7) / sma_7 * 100
+    if pct_chg >= 0.35:
         return "UP"
-    elif pct_slope < -0.12:
+    elif pct_chg <= -0.35:
         return "DOWN"
     return "SIDEWAYS"
 
 
-def detect_gtf_zones(df: pd.DataFrame, max_base: int = 5, lookback: int = 120) -> list:
-    raw_zones = []
-    sub = df.tail(lookback).copy()
-    n = len(sub)
-    if n < 20:
-        return raw_zones
+def get_htf_curve(df_daily: pd.DataFrame, cmp: float) -> str:
+    """Episode-7 Curve Analysis on Daily HTF."""
+    if len(df_daily) < 30:
+        return "EQUILIBRIUM"
+    d_zones = detect_gtf_zones(df_daily, max_base=5, lookback=160)
+    dz_list = [z["proximal"] for z in d_zones if z["type"] == "DEMAND" and z["proximal"] <= cmp * 1.01]
+    sz_list = [z["proximal"] for z in d_zones if z["type"] == "SUPPLY" and z["proximal"] >= cmp * 0.99]
 
-    i = 1
-    while i < n - 1:
-        if not sub["is_exciting"].iloc[i]:
-            i += 1
-            continue
+    low_bound = max(dz_list) if dz_list else float(df_daily["Low"].tail(90).min())
+    high_bound = min(sz_list) if sz_list else float(df_daily["High"].tail(90).max())
+    span = high_bound - low_bound
+    if span <= 0:
+        return "EQUILIBRIUM"
 
-        leg_in = sub.iloc[i]
-        b_start = i + 1
-        b_end = b_start
-        while b_end < n - 1 and sub["is_base"].iloc[b_end] and (b_end - b_start) < max_base:
-            b_end += 1
-
-        base_count = b_end - b_start
-        if b_end >= n:
-            i += 1
-            continue
-
-        leg_out = sub.iloc[b_end]
-        if not leg_out["is_exciting"]:
-            i = max(i + 1, b_end)
-            continue
-
-        # Episode-4: Support both standard (1-5 base candles) and 0-base explosive reversal pairs
-        if base_count == 0:
-            is_valid_zero_base = (
-                (leg_in["is_red"] and leg_out["is_green"] and leg_out["Close"] > leg_in["High"])
-                or (leg_in["is_green"] and leg_out["is_red"] and leg_out["Close"] < leg_in["Low"])
-            )
-            if not is_valid_zero_base:
-                i += 1
-                continue
-
-        base_slice = sub.iloc[b_start:b_end] if base_count > 0 else sub.iloc[i:b_end + 1]
-        post_slice = sub.iloc[b_end + 1:]
-
-        if leg_out["is_green"] and leg_out["Close"] > max(leg_in["Open"], leg_in["Close"]):
-            if leg_out["body_size"] < 0.9 * leg_in["body_size"]:
-                i = max(i + 1, b_end)
-                continue
-            pattern = "DBR" if leg_in["is_red"] else "RBR"
-            is_explosive = leg_out["body_size"] >= (1.8 * leg_out["atr14"])
-
-            if base_count == 0:
-                proximal = float(min(leg_in["Close"], leg_out["Open"]))
-                distal = float(min(leg_in["Low"], leg_out["Low"]))
-            else:
-                # Episode-4/5: Wick-to-Wick proximal for narrow 1-base explosive zones; Body-to-Wick otherwise
-                base_range = float(base_slice["High"].max() - base_slice["Low"].min())
-                if base_count == 1 and is_explosive and base_range <= 0.85 * float(leg_out["atr14"]):
-                    proximal = float(base_slice["High"].max())
-                else:
-                    proximal = float(base_slice[["Open", "Close"]].max().max())
-
-                # Episode-4 Exceptional Marking: Reversal checks Leg-In+Base+Leg-Out; Continuous checks Base+Leg-Out
-                if pattern == "DBR":
-                    distal = float(min(base_slice["Low"].min(), leg_in["Low"], leg_out["Low"]))
-                else:
-                    distal = float(min(base_slice["Low"].min(), leg_out["Low"]))
-
-            if proximal > distal:
-                if len(post_slice) > 0 and post_slice["Low"].min() < distal:
-                    i = max(i + 1, b_end)
-                    continue
-                touches = int((post_slice["Low"] <= proximal).sum()) if len(post_slice) > 0 else 0
-                if touches == 0:
-                    eff_base = max(1, base_count)
-                    score, tags = score_zone(sub, b_end, eff_base, touches, proximal, distal, "DEMAND")
-                    if base_count == 0:
-                        tags.append("2-Candle")
-                    if pattern == "DBR":
-                        score = round(score + 0.5, 1)
-                        tags.append("Reversal")
-                    raw_zones.append({
-                        "type": "DEMAND",
-                        "pattern": pattern,
-                        "proximal": round(proximal, 2),
-                        "distal": round(distal, 2),
-                        "touches": touches,
-                        "base_count": base_count,
-                        "score": score,
-                        "tags": tags,
-                        "end_idx": b_end,
-                        "time": str(sub.index[b_end])
-                    })
-
-        elif leg_out["is_red"] and leg_out["Close"] < min(leg_in["Open"], leg_in["Close"]):
-            if leg_out["body_size"] < 0.9 * leg_in["body_size"]:
-                i = max(i + 1, b_end)
-                continue
-            pattern = "RBD" if leg_in["is_green"] else "DBD"
-            is_explosive = leg_out["body_size"] >= (1.8 * leg_out["atr14"])
-
-            if base_count == 0:
-                proximal = float(max(leg_in["Close"], leg_out["Open"]))
-                distal = float(max(leg_in["High"], leg_out["High"]))
-            else:
-                base_range = float(base_slice["High"].max() - base_slice["Low"].min())
-                if base_count == 1 and is_explosive and base_range <= 0.85 * float(leg_out["atr14"]):
-                    proximal = float(base_slice["Low"].min())
-                else:
-                    proximal = float(base_slice[["Open", "Close"]].min().min())
-
-                if pattern == "RBD":
-                    distal = float(max(base_slice["High"].max(), leg_in["High"], leg_out["High"]))
-                else:
-                    distal = float(max(base_slice["High"].max(), leg_out["High"]))
-
-            if distal > proximal:
-                if len(post_slice) > 0 and post_slice["High"].max() > distal:
-                    i = max(i + 1, b_end)
-                    continue
-                touches = int((post_slice["High"] >= proximal).sum()) if len(post_slice) > 0 else 0
-                if touches == 0:
-                    eff_base = max(1, base_count)
-                    score, tags = score_zone(sub, b_end, eff_base, touches, proximal, distal, "SUPPLY")
-                    if base_count == 0:
-                        tags.append("2-Candle")
-                    if pattern == "RBD":
-                        score = round(score + 0.5, 1)
-                        tags.append("Reversal")
-                    raw_zones.append({
-                        "type": "SUPPLY",
-                        "pattern": pattern,
-                        "proximal": round(proximal, 2),
-                        "distal": round(distal, 2),
-                        "touches": touches,
-                        "base_count": base_count,
-                        "score": score,
-                        "tags": tags,
-                        "end_idx": b_end,
-                        "time": str(sub.index[b_end])
-                    })
-
-        i = max(i + 1, b_end)
-
-    return merge_lotl_zones(raw_zones)
+    pos = (cmp - low_bound) / span
+    if pos <= 0.15:
+        return "VERY_LOW"
+    elif pos <= 0.38:
+        return "LOW"
+    elif pos >= 0.85:
+        return "VERY_HIGH"
+    elif pos >= 0.62:
+        return "HIGH"
+    return "EQUILIBRIUM"
 
 
-def merge_lotl_zones(zones: list) -> list:
-    if len(zones) < 2:
-        return zones
-    merged = []
+def has_opposing_obstacle(zones: list, side: str, entry: float, target: float) -> bool:
     for z in zones:
-        if not merged:
-            merged.append(z)
-            continue
-        prev = merged[-1]
-        if prev["type"] == z["type"] and z["end_idx"] - prev["end_idx"] <= 6:
-            if z["type"] == "DEMAND" and z["distal"] <= prev["proximal"] * 1.003:
-                prev["proximal"] = max(prev["proximal"], z["proximal"])
-                prev["distal"] = min(prev["distal"], z["distal"])
-                prev["pattern"] = f"{prev['pattern']}+{z['pattern']}(LOTL)"
-                prev["score"] = max(prev["score"], z["score"])
-                if "LOTL" not in prev["tags"]:
-                    prev["tags"].append("LOTL")
-                continue
-            elif z["type"] == "SUPPLY" and z["distal"] >= prev["proximal"] * 0.997:
-                prev["proximal"] = min(prev["proximal"], z["proximal"])
-                prev["distal"] = max(prev["distal"], z["distal"])
-                prev["pattern"] = f"{prev['pattern']}+{z['pattern']}(LOTL)"
-                prev["score"] = max(prev["score"], z["score"])
-                if "LOTL" not in prev["tags"]:
-                    prev["tags"].append("LOTL")
-                continue
-        merged.append(z)
-    return merged
+        if side == "DEMAND" and z["type"] == "SUPPLY":
+            if entry < z["proximal"] < target:
+                return True
+        elif side == "SUPPLY" and z["type"] == "DEMAND":
+            if target < z["proximal"] < entry:
+                return True
+    return False
 
 
-def score_zone(
-    df: pd.DataFrame, leg_out_idx: int, base_count: int, touches: int,
-    proximal: float, distal: float, zone_type: str
-) -> tuple[float, list]:
-    tags = []
-    freshness = 3.0 if touches == 0 else (1.5 if touches == 1 else 0.0)
-    if touches == 0:
-        tags.append("Fresh")
-
-    strength = 1.0
-    leg_out = df.iloc[leg_out_idx]
-    prev_c = df.iloc[leg_out_idx - 1]
-    has_gap = (leg_out["Low"] > prev_c["High"]) if zone_type == "DEMAND" else (leg_out["High"] < prev_c["Low"])
-    has_2_exc = (
-        leg_out_idx + 1 < len(df)
-        and df["is_exciting"].iloc[leg_out_idx + 1]
-        and df["is_green"].iloc[leg_out_idx + 1] == leg_out["is_green"]
-    )
-    is_explosive_single = leg_out["body_size"] >= (1.8 * leg_out["atr14"])
-    if has_gap:
-        strength = 2.0
-        tags.append("ProGap")
-    elif has_2_exc:
-        strength = 2.0
-        tags.append("2xExciting")
-    elif is_explosive_single:
-        strength = 2.0
-        tags.append("ExplosiveLegOut")
-
-    time_base = 2.0 if base_count <= 3 else (1.0 if base_count <= 5 else 0.0)
-
-    low_z, high_z = min(proximal, distal), max(proximal, distal)
-    ema_hit = (low_z <= leg_out["ema20"] <= high_z) or (low_z <= leg_out["ema50"] <= high_z)
-    ema_pts = 1.0 if ema_hit else 0.0
-    if ema_hit:
-        tags.append("EMA")
-
-    curr = df.iloc[-1]
-    osc_pts = 0.0
-    if zone_type == "DEMAND" and (curr["rsi"] <= 38 or (curr["stoch_k"] <= 25 and curr["stoch_k"] > curr["stoch_d"])):
-        osc_pts = 1.0
-        tags.append("RSI/Stoch")
-    elif zone_type == "SUPPLY" and (curr["rsi"] >= 62 or (curr["stoch_k"] >= 75 and curr["stoch_k"] < curr["stoch_d"])):
-        osc_pts = 1.0
-        tags.append("RSI/Stoch")
-
-    return round(freshness + strength + time_base + ema_pts + osc_pts, 1), tags
-
-
-def check_sector_alignment(clean_sym: str, allowed_dir: str, sector_cache: dict) -> tuple[bool, bool]:
+def check_sector_alignment(clean_sym: str, allowed_dir: str, sector_cache: dict) -> tuple:
     """Episode-16 Sectoral Analysis: returns (is_aligned_plus2, is_blocked_by_opposing_sector)."""
-    sector_map = {
-        "SBIN": "^CNXPSUBANK", "BANKBARODA": "^CNXPSUBANK", "CANBK": "^CNXPSUBANK", "PNB": "^CNXPSUBANK",
-        "UNIONBANK": "^CNXPSUBANK", "INDIANB": "^CNXPSUBANK", "BANKINDIA": "^CNXPSUBANK", "MAHABANK": "^CNXPSUBANK",
-        "HDFCBANK": "^NSEBANK", "ICICIBANK": "^NSEBANK", "KOTAKBANK": "^NSEBANK", "AXISBANK": "^NSEBANK",
-        "INDUSINDBK": "^NSEBANK", "FEDERALBNK": "^NSEBANK", "IDFCFIRSTB": "^NSEBANK", "AUBANK": "^NSEBANK",
-        "BAJFINANCE": "NIFTY_FIN_SERVICE.NS", "BAJAJFINSV": "NIFTY_FIN_SERVICE.NS", "CHOLAFIN": "NIFTY_FIN_SERVICE.NS",
-        "SHRIRAMFIN": "NIFTY_FIN_SERVICE.NS", "MUTHOOTFIN": "NIFTY_FIN_SERVICE.NS", "PFC": "NIFTY_FIN_SERVICE.NS",
-        "RECLTD": "NIFTY_FIN_SERVICE.NS", "SBILIFE": "NIFTY_FIN_SERVICE.NS", "HDFCLIFE": "NIFTY_FIN_SERVICE.NS",
-        "TCS": "^CNXIT", "INFY": "^CNXIT", "WIPRO": "^CNXIT", "HCLTECH": "^CNXIT", "TECHM": "^CNXIT",
-        "LTIM": "^CNXIT", "COFORGE": "^CNXIT", "PERSISTENT": "^CNXIT", "MPHASIS": "^CNXIT",
-        "TATAMOTORS": "^CNXAUTO", "M&M": "^CNXAUTO", "MARUTI": "^CNXAUTO", "BAJAJ-AUTO": "^CNXAUTO",
-        "EICHERMOT": "^CNXAUTO", "HEROMOTOCO": "^CNXAUTO", "TVSMOTOR": "^CNXAUTO", "ASHOKLEY": "^CNXAUTO",
-        "SUNPHARMA": "^CNXPHARMA", "CIPLA": "^CNXPHARMA", "DRREDDY": "^CNXPHARMA", "DIVISLAB": "^CNXPHARMA",
-        "LUPIN": "^CNXPHARMA", "AUROPHARMA": "^CNXPHARMA", "TORNTPHARM": "^CNXPHARMA", "ZYDUSLIFE": "^CNXPHARMA",
-        "TATASTEEL": "^CNXMETAL", "HINDALCO": "^CNXMETAL", "JSWSTEEL": "^CNXMETAL", "VEDL": "^CNXMETAL",
-        "JINDALSTEL": "^CNXMETAL", "NMDC": "^CNXMETAL", "SAIL": "^CNXMETAL", "NATIONALUM": "^CNXMETAL",
-        "HINDUNILVR": "^CNXFMCG", "ITC": "^CNXFMCG", "NESTLEIND": "^CNXFMCG", "BRITANNIA": "^CNXFMCG",
-        "TATACONSUM": "^CNXFMCG", "GODREJCP": "^CNXFMCG", "DABUR": "^CNXFMCG", "MARICO": "^CNXFMCG",
-        "RELIANCE": "^CNXENERGY", "ONGC": "^CNXENERGY", "NTPC": "^CNXENERGY", "POWERGRID": "^CNXENERGY",
-        "COALINDIA": "^CNXENERGY", "BPCL": "^CNXENERGY", "IOC": "^CNXENERGY", "GAIL": "^CNXENERGY",
-        "DLF": "^CNXREALTY", "GODREJPROP": "^CNXREALTY", "OBEROIRLTY": "^CNXREALTY", "LODHA": "^CNXREALTY",
-        "PRESTIGE": "^CNXREALTY", "PHOENIXLTD": "^CNXREALTY"
-    }
     tickers_to_check = ["^NSEI"]
-    sec_ticker = sector_map.get(clean_sym)
+    sec_ticker = SECTOR_MAP.get(clean_sym)
     if sec_ticker and sec_ticker not in tickers_to_check:
         tickers_to_check.append(sec_ticker)
 
@@ -542,7 +469,7 @@ def check_sector_alignment(clean_sym: str, allowed_dir: str, sector_cache: dict)
                 df_s75 = df_s15.resample("75min").agg({
                     "Open": "first", "High": "max", "Low": "min", "Close": "last", "Volume": "sum"
                 }).dropna()
-                zones_all = detect_gtf_zones(df_s15, lookback=100)
+                zones_all = detect_gtf_zones(df_s15, lookback=80)
                 if len(df_s75) >= 25:
                     zones_all += detect_gtf_zones(add_indicators(df_s75), lookback=70)
                 if not df_s1d.empty and len(df_s1d) >= 30:
@@ -566,559 +493,439 @@ def check_sector_alignment(clean_sym: str, allowed_dir: str, sector_cache: dict)
     return aligned, blocked
 
 
-
-def get_nse_session():
-    global _NSE_SESSION
-    if _NSE_SESSION is not None:
-        return _NSE_SESSION
+def fetch_nse_option_spread(clean_sym: str, side: str, cmp: float) -> str:
+    """Fetches live NSE option chain via curl_cffi and builds a <= Rs 30,000 Bull Call or Bear Put Spread."""
+    if not HAS_CFFI:
+        return "NIL (curl_cffi unavailable)"
     try:
-        from curl_cffi import requests as cffi_req
-        sess = cffi_req.Session(impersonate="chrome")
-    except Exception:
-        sess = requests.Session()
-    sess.headers.update({
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-        "Accept": "application/json, text/plain, */*",
-        "Accept-Language": "en-US,en;q=0.9",
-        "Referer": "https://www.nseindia.com/option-chain"
-    })
-    try:
+        sess = cffi_requests.Session(impersonate="chrome120")
         sess.get("https://www.nseindia.com", timeout=8)
-        sess.get("https://www.nseindia.com/option-chain", timeout=8)
-    except Exception:
-        pass
-    _NSE_SESSION = sess
-    return sess
-
-
-def fetch_lot_sizes() -> dict:
-    global _LOT_SIZE_CACHE
-    if _LOT_SIZE_CACHE:
-        return _LOT_SIZE_CACHE
-    try:
-        url = "https://nsearchives.nseindia.com/content/fo/fo_mktlots.csv"
-        resp = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=8)
-        if resp.status_code == 200:
-            for line in resp.text.splitlines()[1:]:
-                parts = [p.strip() for p in line.split(",")]
-                if len(parts) >= 3:
-                    sym = parts[1].upper()
-                    for val in parts[2:]:
-                        if val.isdigit() and int(val) > 0:
-                            _LOT_SIZE_CACHE[sym] = int(val)
-                            break
-    except Exception:
-        pass
-    return _LOT_SIZE_CACHE
-
-
-def build_fno_spread_suggestion(clean_sym: str, cmp: float, side: str) -> str:
-    expiry = get_last_tuesday_expiry()
-    lot_map = fetch_lot_sizes()
-    lot_size = lot_map.get(clean_sym, 0)
-
-    try:
-        sess = get_nse_session()
         url = f"https://www.nseindia.com/api/option-chain-equities?symbol={clean_sym}"
-        resp = sess.get(url, timeout=8)
+        resp = sess.get(url, timeout=10)
         if resp.status_code != 200:
-            return f"🧾 <b>F&O Spread ({expiry}):</b> NIL"
+            return "NIL"
+        data = resp.json()
+        records = data.get("records", {})
+        expiry_dates = records.get("expiryDates", [])
+        raw_data = records.get("data", [])
+        if not expiry_dates or not raw_data:
+            return "NIL"
 
-        records = resp.json().get("records", {}).get("data", [])
-        exp_rows = [r for r in records if r.get("expiryDate") == expiry]
-        if not exp_rows:
-            return f"🧾 <b>F&O Spread ({expiry}):</b> NIL"
+        near_exp = expiry_dates[0]
+        rows = [r for r in raw_data if r.get("expiryDate") == near_exp]
+        if not rows:
+            return "NIL"
 
-        strikes = sorted({r["strikePrice"] for r in exp_rows})
-        if not strikes:
-            return f"🧾 <b>F&O Spread ({expiry}):</b> NIL"
+        opt_key = "CE" if side == "DEMAND" else "PE"
+        lot_size = 0
+        chain = []
+        for r in rows:
+            leg = r.get(opt_key)
+            if not leg:
+                continue
+            ltp = float(leg.get("lastPrice") or 0)
+            oi = int(leg.get("openInterest") or 0)
+            if not lot_size:
+                lot_size = int(leg.get("marketLot") or 0)
+            if ltp > 0 and oi > 0:
+                chain.append((float(r["strikePrice"]), ltp, oi))
 
-        atm = min(strikes, key=lambda s: abs(s - cmp))
-        idx = strikes.index(atm)
+        if not chain or lot_size <= 0:
+            return "NIL"
 
-        def get_leg_ltp(strike_val: float, opt_type: str) -> float:
-            for r in exp_rows:
-                if r.get("strikePrice") == strike_val and opt_type in r:
-                    ltp = float(r[opt_type].get("lastPrice") or 0)
-                    if ltp <= 0:
-                        bid = float(r[opt_type].get("bidprice") or 0)
-                        ask = float(r[opt_type].get("askPrice") or 0)
-                        if bid > 0 and ask > 0:
-                            ltp = round((bid + ask) / 2, 2)
-                    return ltp
-            return 0.0
-
-        if side == "DEMAND" and idx + 1 < len(strikes):
-            otm = strikes[idx + 1]
-            buy_ltp = get_leg_ltp(atm, "CE")
-            sell_ltp = get_leg_ltp(otm, "CE")
-            net_debit = round(buy_ltp - sell_ltp, 2)
-            if buy_ltp > 0 and sell_ltp > 0 and net_debit > 0:
-                total_cost = round(net_debit * lot_size, 0) if lot_size > 0 else 0
-                if lot_size > 0 and total_cost <= MAX_CAPITAL_INR:
-                    return (
-                        f"🧾 <b>F&O Bull Call Spread ({expiry} | Lot {lot_size}):</b>\n"
-                        f"   • BUY <b>{int(atm)} CE</b> @ ₹{buy_ltp:.2f} | SELL <b>{int(otm)} CE</b> @ ₹{sell_ltp:.2f}\n"
-                        f"   • Net Debit: ₹{net_debit:.2f}/sh | Total Capital & Max Risk: <b>₹{int(total_cost)}</b>"
-                    )
-                elif lot_size == 0:
-                    return (
-                        f"🧾 <b>F&O Bull Call Spread ({expiry}):</b>\n"
-                        f"   • BUY <b>{int(atm)} CE</b> @ ₹{buy_ltp:.2f} | SELL <b>{int(otm)} CE</b> @ ₹{sell_ltp:.2f} (Net Debit: ₹{net_debit:.2f}/sh)"
-                    )
-
-        elif side == "SUPPLY" and idx - 1 >= 0:
-            otm = strikes[idx - 1]
-            buy_ltp = get_leg_ltp(atm, "PE")
-            sell_ltp = get_leg_ltp(otm, "PE")
-            net_debit = round(buy_ltp - sell_ltp, 2)
-            if buy_ltp > 0 and sell_ltp > 0 and net_debit > 0:
-                total_cost = round(net_debit * lot_size, 0) if lot_size > 0 else 0
-                if lot_size > 0 and total_cost <= MAX_CAPITAL_INR:
-                    return (
-                        f"🧾 <b>F&O Bear Put Spread ({expiry} | Lot {lot_size}):</b>\n"
-                        f"   • BUY <b>{int(atm)} PE</b> @ ₹{buy_ltp:.2f} | SELL <b>{int(otm)} PE</b> @ ₹{sell_ltp:.2f}\n"
-                        f"   • Net Debit: ₹{net_debit:.2f}/sh | Total Capital & Max Risk: <b>₹{int(total_cost)}</b>"
-                    )
-                elif lot_size == 0:
-                    return (
-                        f"🧾 <b>F&O Bear Put Spread ({expiry}):</b>\n"
-                        f"   • BUY <b>{int(atm)} PE</b> @ ₹{buy_ltp:.2f} | SELL <b>{int(otm)} PE</b> @ ₹{sell_ltp:.2f} (Net Debit: ₹{net_debit:.2f}/sh)"
-                    )
-    except Exception:
-        pass
-
-    return f"🧾 <b>F&O Spread ({expiry}):</b> NIL"
-
-
-def render_gtf_chart(
-    df_15m: pd.DataFrame, clean_sym: str, zone: dict,
-    entry: float, sl: float, target: float, itf_trend: str
-) -> io.BytesIO:
-    plot_df = df_15m.tail(75).copy()
-    if plot_df.index.tz is not None:
-        plot_df.index = plot_df.index.tz_convert(IST).tz_localize(None)
-
-    mc = mpf.make_marketcolors(
-        up="#26a69a", down="#ef5350",
-        edge="inherit", wick="inherit", volume="in"
-    )
-    style = mpf.make_mpf_style(
-        base_mpf_style="nightclouds",
-        marketcolors=mc,
-        gridstyle=":",
-        gridcolor="#2a2e39",
-        facecolor="#131722",
-        figcolor="#131722"
-    )
-
-    apds = [
-        mpf.make_addplot(plot_df["ema20"], color="#2962ff", width=1.1),
-        mpf.make_addplot(plot_df["ema50"], color="#ff9800", width=1.3),
-    ]
-    hlines = dict(
-        hlines=[entry, sl, target],
-        colors=["#00e676", "#ff1744", "#00b0ff"],
-        linestyle=["--", "-", "-."],
-        linewidths=[1.4, 1.4, 1.4]
-    )
-
-    fig, axes = mpf.plot(
-        plot_df,
-        type="candle",
-        style=style,
-        addplot=apds,
-        hlines=hlines,
-        volume=True,
-        figsize=(11, 6.2),
-        returnfig=True,
-        tight_layout=True
-    )
-
-    ax = axes[0]
-    n_bars = len(plot_df)
-    z_low = min(zone["proximal"], zone["distal"])
-    z_height = abs(zone["proximal"] - zone["distal"])
-    z_color = "#00e676" if zone["type"] == "DEMAND" else "#ff5252"
-
-    rect = Rectangle(
-        (max(0, n_bars - 35), z_low),
-        35,
-        z_height,
-        linewidth=1.2,
-        edgecolor=z_color,
-        facecolor=z_color,
-        alpha=0.22
-    )
-    ax.add_patch(rect)
-
-    x_pos = n_bars - 1
-    ax.text(x_pos, entry, f"  ENTRY ₹{entry:.2f}", color="#00e676", fontsize=8.5, fontweight="bold", va="center")
-    ax.text(x_pos, sl, f"  SL ₹{sl:.2f}", color="#ff1744", fontsize=8.5, fontweight="bold", va="center")
-    ax.text(x_pos, target, f"  TGT (2:1) ₹{target:.2f}", color="#00b0ff", fontsize=8.5, fontweight="bold", va="center")
-    ax.text(
-        max(1, n_bars - 34),
-        z_low + (z_height / 2),
-        f"GTF {zone['type']} ({zone['pattern']}) | Prox ₹{zone['proximal']} - Dist ₹{zone['distal']}",
-        color="#ffffff",
-        fontsize=8,
-        fontweight="bold",
-        va="center"
-    )
-
-    ax.set_title(
-        f"Trade from GTF Agent | {clean_sym} (15m) | Score: {zone['score']}/7 | 75m Trend: {itf_trend}",
-        color="#ffffff",
-        fontsize=11.5,
-        fontweight="bold",
-        pad=12
-    )
-
-    buf = io.BytesIO()
-    fig.savefig(buf, format="png", dpi=150, bbox_inches="tight", facecolor="#131722")
-    plt.close(fig)
-    buf.seek(0)
-    return buf
-
-
-def get_htf_curve(df_daily: pd.DataFrame, cmp: float) -> tuple[str, str]:
-    daily_zones = detect_gtf_zones(df_daily, max_base=5, lookback=180)
-    dzs = [z for z in daily_zones if z["type"] == "DEMAND" and z["proximal"] <= cmp]
-    szs = [z for z in daily_zones if z["type"] == "SUPPLY" and z["proximal"] >= cmp]
-
-    if not dzs or not szs:
-        return "EQUILIBRIUM", "Equilibrium (Follow 75m Trend)"
-
-    nearest_dz = max(dzs, key=lambda z: z["proximal"])["proximal"]
-    nearest_sz = min(szs, key=lambda z: z["proximal"])["proximal"]
-    span = nearest_sz - nearest_dz
-    if span <= 0:
-        return "EQUILIBRIUM", "Equilibrium"
-
-    pos = (cmp - nearest_dz) / span
-    if pos <= 0.333:
-        return "BUY", f"Low on Curve ({pos*100:.0f}%)"
-    elif pos >= 0.667:
-        return "SELL", f"High on Curve ({pos*100:.0f}%)"
-    return "EQUILIBRIUM", f"Equilibrium ({pos*100:.0f}%)"
-
-
-def update_active_trades_and_trail(latest_prices: dict, latest_dfs: dict, active_trades: dict) -> None:
-    now_ist = datetime.now(IST)
-    today_str = now_ist.strftime("%Y-%m-%d")
-
-    for zone_id, trade in list(active_trades.items()):
-        if trade.get("status") != "OPEN":
-            continue
-        sym = trade["symbol"]
-        cmp = latest_prices.get(sym)
-        if cmp is None:
-            continue
-
-        side = trade["side"]
-        entry = trade["entry"]
-        sl = trade["sl"]
-        target = trade["target"]
-        qty = trade["qty"]
+        chain.sort(key=lambda x: x[0])
+        atm_idx = min(range(len(chain)), key=lambda i: abs(chain[i][0] - cmp))
 
         if side == "DEMAND":
-            if cmp >= target:
-                pnl = round((target - entry) * qty, 2)
-                trade["status"] = "TARGET_HIT"
-                trade["pnl_inr"] = pnl
-                trade["closed_date"] = today_str
-                send_telegram_alert(f"🎯 <b>GTF Agent — 2:1 TARGET HIT: {sym}</b>\nExit: ₹{target:.2f} | Est. P&L: +₹{pnl:.0f}")
-                append_journal({**trade, "date": today_str, "time_ist": now_ist.strftime("%H:%M")})
-                continue
-            elif cmp <= sl:
-                pnl = round((sl - entry) * qty, 2)
-                trade["status"] = "SL_HIT"
-                trade["pnl_inr"] = pnl
-                trade["closed_date"] = today_str
-                send_telegram_alert(f"🛑 <b>GTF Agent — STOP-LOSS HIT: {sym}</b>\nExit: ₹{sl:.2f} | Est. P&L: ₹{pnl:.0f}")
-                append_journal({**trade, "date": today_str, "time_ist": now_ist.strftime("%H:%M")})
-                continue
-
-            df_15m = latest_dfs.get(sym)
-            if df_15m is not None:
-                new_zones = [z for z in detect_gtf_zones(df_15m, lookback=30) if z["type"] == "DEMAND"]
-                for nz in new_zones:
-                    new_trail_sl = round(nz["distal"] * 0.999, 2)
-                    if new_trail_sl > sl and cmp > nz["proximal"]:
-                        trade["sl"] = new_trail_sl
-                        send_telegram_alert(
-                            f"📈 <b>GTF Trailing SL Updated: {sym}</b>\n"
-                            f"New {nz['pattern']} formed → Trail SL moved from ₹{sl:.2f} to <b>₹{new_trail_sl:.2f}</b>"
-                        )
-                        break
-
-        elif side == "SUPPLY":
-            if cmp <= target:
-                pnl = round((entry - target) * qty, 2)
-                trade["status"] = "TARGET_HIT"
-                trade["pnl_inr"] = pnl
-                trade["closed_date"] = today_str
-                send_telegram_alert(f"🎯 <b>GTF Agent — 2:1 TARGET HIT: {sym}</b>\nExit: ₹{target:.2f} | Est. P&L: +₹{pnl:.0f}")
-                append_journal({**trade, "date": today_str, "time_ist": now_ist.strftime("%H:%M")})
-                continue
-            elif cmp >= sl:
-                pnl = round((entry - sl) * qty, 2)
-                trade["status"] = "SL_HIT"
-                trade["pnl_inr"] = pnl
-                trade["closed_date"] = today_str
-                send_telegram_alert(f"🛑 <b>GTF Agent — STOP-LOSS HIT: {sym}</b>\nExit: ₹{sl:.2f} | Est. P&L: ₹{pnl:.0f}")
-                append_journal({**trade, "date": today_str, "time_ist": now_ist.strftime("%H:%M")})
-                continue
-
-            df_15m = latest_dfs.get(sym)
-            if df_15m is not None:
-                new_zones = [z for z in detect_gtf_zones(df_15m, lookback=30) if z["type"] == "SUPPLY"]
-                for nz in new_zones:
-                    new_trail_sl = round(nz["distal"] * 1.001, 2)
-                    if new_trail_sl < sl and cmp < nz["proximal"]:
-                        trade["sl"] = new_trail_sl
-                        send_telegram_alert(
-                            f"📉 <b>GTF Trailing SL Updated: {sym}</b>\n"
-                            f"New {nz['pattern']} formed → Trail SL moved from ₹{sl:.2f} to <b>₹{new_trail_sl:.2f}</b>"
-                        )
-                        break
+            for i in range(max(0, atm_idx - 1), min(len(chain) - 1, atm_idx + 2)):
+                buy_k, buy_p, _ = chain[i]
+                for j in range(i + 1, min(len(chain), i + 4)):
+                    sell_k, sell_p, _ = chain[j]
+                    net_debit = round(buy_p - sell_p, 2)
+                    if net_debit <= 0:
+                        continue
+                    max_loss = round(net_debit * lot_size, 0)
+                    max_prof = round(((sell_k - buy_k) - net_debit) * lot_size, 0)
+                    if max_loss <= MAX_CAPITAL_INR and max_prof >= max_loss:
+                        return f"Bull Call Spread ({near_exp}): BUY {int(buy_k)} CE @ {buy_p} / SELL {int(sell_k)} CE @ {sell_p} | Lot {lot_size} | Max Risk Rs {int(max_loss)} | Max Profit Rs {int(max_prof)}"
+        else:
+            for i in range(min(len(chain) - 1, atm_idx + 1), max(0, atm_idx - 2), -1):
+                buy_k, buy_p, _ = chain[i]
+                for j in range(i - 1, max(-1, i - 4), -1):
+                    sell_k, sell_p, _ = chain[j]
+                    net_debit = round(buy_p - sell_p, 2)
+                    if net_debit <= 0:
+                        continue
+                    max_loss = round(net_debit * lot_size, 0)
+                    max_prof = round(((buy_k - sell_k) - net_debit) * lot_size, 0)
+                    if max_loss <= MAX_CAPITAL_INR and max_prof >= max_loss:
+                        return f"Bear Put Spread ({near_exp}): BUY {int(buy_k)} PE @ {buy_p} / SELL {int(sell_k)} PE @ {sell_p} | Lot {lot_size} | Max Risk Rs {int(max_loss)} | Max Profit Rs {int(max_prof)}"
+    except Exception:
+        return "NIL"
+    return "NIL"
 
 
-def send_daily_eod_summary(active_trades: dict, eod_watchlist: list[str]) -> None:
-    now_ist = datetime.now(IST)
-    today_str = now_ist.strftime("%Y-%m-%d")
-    eod_state = load_json(EOD_SUMMARY_STATE, {})
-    if eod_state.get("last_sent_date") == today_str:
-        return
-
-    todays_trades = [t for t in active_trades.values() if t.get("opened_date") == today_str]
-    closed_today = [t for t in active_trades.values() if t.get("closed_date") == today_str]
-    open_trades = [t for t in active_trades.values() if t.get("status") == "OPEN"]
-
-    wins = sum(1 for t in closed_today if t.get("status") == "TARGET_HIT")
-    losses = sum(1 for t in closed_today if t.get("status") == "SL_HIT")
-    net_pnl = sum(float(t.get("pnl_inr", 0)) for t in closed_today)
-
-    watchlist_str = "\n".join(eod_watchlist[:8]) if eod_watchlist else "• No ≥6.0 fresh closing zones queued"
-
-    summary_msg = (
-        f"📊 <b>GTF Agent — End-of-Day Summary ({today_str})</b>\n"
-        f"━━━━━━━━━━━━━━━━━━\n"
-        f"🔔 <b>New GTF Alerts Today:</b> {len(todays_trades)}\n"
-        f"✅ <b>Targets Hit (2:1):</b> {wins} | 🛑 <b>SL Hit:</b> {losses}\n"
-        f"📂 <b>Still Open (Carrying/Trailing):</b> {len(open_trades)}\n"
-        f"💰 <b>Realized Est. P&L:</b> {'+' if net_pnl >= 0 else ''}₹{net_pnl:.0f}\n"
-        f"━━━━━━━━━━━━━━━━━━\n"
-        f"🌅 <b>Tomorrow 9:15 AM Fresh Watchlist (Score ≥6):</b>\n"
-        f"{watchlist_str}"
-    )
-    send_telegram_alert(summary_msg)
-    eod_state["last_sent_date"] = today_str
-    save_json(EOD_SUMMARY_STATE, eod_state)
-
-
-def analyze_single_symbol(
-    clean_sym: str, alerted_state: dict, sector_cache: dict,
-    latest_prices: dict | None = None, latest_dfs: dict | None = None,
-    eod_watchlist: list | None = None, force: bool = False
-) -> list:
-    ticker = f"{clean_sym}.NS"
+def analyze_single_symbol(symbol: str, sector_cache: dict, force: bool = False) -> list:
     results = []
+    clean_sym = symbol.replace(".NS", "").upper()
 
     try:
-        df_daily = yf.download(ticker, period="1y", interval="1d", progress=False, auto_adjust=True)
-        df_15m = yf.download(ticker, period="30d", interval="15m", progress=False, auto_adjust=True)
-        if df_daily.empty or df_15m.empty or len(df_15m) < 60:
-            return results
-
-        if isinstance(df_daily.columns, pd.MultiIndex):
-            df_daily.columns = df_daily.columns.get_level_values(0)
+        df_15m = yf.download(symbol, period="15d", interval="15m", progress=False, auto_adjust=True)
+        df_daily = yf.download(symbol, period="1y", interval="1d", progress=False, auto_adjust=True)
         if isinstance(df_15m.columns, pd.MultiIndex):
             df_15m.columns = df_15m.columns.get_level_values(0)
+        if isinstance(df_daily.columns, pd.MultiIndex):
+            df_daily.columns = df_daily.columns.get_level_values(0)
 
-        df_daily = add_indicators(df_daily)
+        if df_15m.empty or df_daily.empty or len(df_15m) < 40:
+            return results
+
         df_15m = add_indicators(df_15m)
-        df_75m = resample_to_75m(df_15m)
+        df_daily = add_indicators(df_daily)
+
+        df_75m = df_15m.resample("75min").agg({
+            "Open": "first", "High": "max", "Low": "min", "Close": "last", "Volume": "sum"
+        }).dropna()
+        if len(df_75m) < 25:
+            return results
+        df_75m = add_indicators(df_75m)
+
+        df_weekly = df_daily.resample("W-FRI").agg({
+            "Open": "first", "High": "max", "Low": "min", "Close": "last", "Volume": "sum"
+        }).dropna()
+        weekly_zones = detect_gtf_zones(add_indicators(df_weekly), max_base=5, lookback=104) if len(df_weekly) >= 25 else []
 
         cmp = float(df_15m["Close"].iloc[-1])
-        if latest_prices is not None:
-            latest_prices[clean_sym] = cmp
-        if latest_dfs is not None:
-            latest_dfs[clean_sym] = df_15m
-
-        curve_bias, curve_desc = get_htf_curve(df_daily, cmp)
         itf_trend = get_itf_trend(df_75m)
+        curve_bias = get_htf_curve(df_daily, cmp)
 
-        if curve_bias == "BUY":
+        # Episode-7 & Episode-14 Curve x Trend Matrix (with counter-trend HTF Confirmation)
+        htf_confirm_dir = None
+        if curve_bias in ("VERY_LOW", "LOW") and itf_trend == "DOWN":
             allowed_dir = "DEMAND"
-        elif curve_bias == "SELL":
+            htf_confirm_dir = "DEMAND"
+        elif curve_bias in ("VERY_HIGH", "HIGH") and itf_trend == "UP":
             allowed_dir = "SUPPLY"
+            htf_confirm_dir = "SUPPLY"
+        elif curve_bias == "VERY_LOW":
+            allowed_dir = "DEMAND"
+        elif curve_bias == "VERY_HIGH":
+            allowed_dir = "SUPPLY"
+        elif curve_bias == "LOW":
+            allowed_dir = "DEMAND" if itf_trend == "UP" else ("BOTH" if force else None)
+        elif curve_bias == "HIGH":
+            allowed_dir = "SUPPLY" if itf_trend == "DOWN" else ("BOTH" if force else None)
         else:
             if itf_trend == "UP":
                 allowed_dir = "DEMAND"
             elif itf_trend == "DOWN":
                 allowed_dir = "SUPPLY"
             else:
-                if not force:
-                    return results
-                allowed_dir = "BOTH"
+                allowed_dir = "BOTH" if force else None
 
-        ltf_zones = detect_gtf_zones(df_15m, max_base=5, lookback=120)
-        itf_zones = detect_gtf_zones(df_75m, max_base=5, lookback=80)
+        if not allowed_dir:
+            return results
+
         sector_aligned, sector_blocked = (False, False)
         if allowed_dir in ("DEMAND", "SUPPLY"):
             sector_aligned, sector_blocked = check_sector_alignment(clean_sym, allowed_dir, sector_cache)
         if not force and sector_blocked:
             return results
 
+        ltf_zones = merge_lotl_zones(detect_gtf_zones(df_15m, lookback=80))
+        itf_zones = detect_gtf_zones(df_75m, lookback=80)
+
+        # Episode-11 Top-Down HTF Opposing Rejection Guard (75m & Weekly)
+        recent_20 = df_15m.tail(20)
+        recent_high = float(recent_20["High"].max())
+        recent_low = float(recent_20["Low"].min())
+        hit_htf_supply = (
+            any(iz["type"] == "SUPPLY" and recent_high >= iz["proximal"] for iz in itf_zones)
+            or any(wz["type"] == "SUPPLY" and recent_high >= wz["proximal"] for wz in weekly_zones)
+        )
+        hit_htf_demand = (
+            any(iz["type"] == "DEMAND" and recent_low <= iz["proximal"] for iz in itf_zones)
+            or any(wz["type"] == "DEMAND" and recent_low <= wz["proximal"] for wz in weekly_zones)
+        )
+
+        last_bar = df_15m.iloc[-1]
+        prev_bar = df_15m.iloc[-2]
+        sub_80 = df_15m.tail(80)
+
         for z in ltf_zones:
             if allowed_dir != "BOTH" and z["type"] != allowed_dir:
                 continue
 
-            if sector_aligned and "Sector-Aligned" not in z["tags"]:
-                z["score"] = round(z["score"] + 2.0, 1)
-                z["tags"].append("Sector-Aligned")
+            # Episode-20: Skip stale 15m zones older than 65 intraday bars
+            if not force and z["end_idx"] < (len(sub_80) - 65):
+                continue
 
-            # Episode-5 HTF Confluence: +1.5 pts if 15m zone sits inside a fresh 75m zone of same direction
+            if not force and z["type"] == "DEMAND" and hit_htf_supply:
+                continue
+            if not force and z["type"] == "SUPPLY" and hit_htf_demand:
+                continue
+
+            # Episode-8 Coinciding Level Check (Arjun inside Shri Krishna = +1.0 pt)
             htf_supported = any(
                 iz["type"] == z["type"]
                 and min(iz["proximal"], iz["distal"]) <= z["proximal"] <= max(iz["proximal"], iz["distal"])
                 for iz in itf_zones
             )
-            if htf_supported and "75m-Zone" not in z["tags"]:
-                z["score"] = round(z["score"] + 1.5, 1)
-                z["tags"].append("75m-Zone")
+            if htf_supported and "Coinciding-75m" not in z["tags"]:
+                z["score"] = round(z["score"] + 1.0, 1)
+                z["tags"].append("Coinciding-75m")
 
-            if z["score"] < 6.0:
-                continue
-
-            prox, dist = z["proximal"], z["distal"]
-            zone_id = f"{clean_sym}_{z['type']}_{z['pattern']}_{prox}_{dist}"
-
-            if eod_watchlist is not None and z["score"] >= 6.0 and z["touches"] == 0:
-                dist_pct = abs(cmp - prox) / cmp * 100
-                if 0.4 < dist_pct <= 1.8:
-                    eod_watchlist.append(
-                        f"• <b>{clean_sym}</b> ({z['type']} {z['pattern']} | Score {z['score']}/7 | Prox ₹{prox})"
+            # Episode-14 Counter-Trend Confirmation: require leg-out to violate opposing 75m/15m zone
+            if not force and htf_confirm_dir == z["type"]:
+                z_legout_close = float(sub_80["Close"].iloc[min(len(sub_80) - 1, z["end_idx"] + 1)])
+                if z["type"] == "DEMAND":
+                    broke_opposing = any(
+                        oz["type"] == "SUPPLY" and oz["end_idx"] < z["end_idx"] and z_legout_close > oz["distal"]
+                        for oz in ltf_zones
+                    ) or any(
+                        iz["type"] == "SUPPLY" and z_legout_close > iz["distal"]
+                        for iz in itf_zones
                     )
+                else:
+                    broke_opposing = any(
+                        oz["type"] == "DEMAND" and oz["end_idx"] < z["end_idx"] and z_legout_close < oz["distal"]
+                        for oz in ltf_zones
+                    ) or any(
+                        iz["type"] == "DEMAND" and z_legout_close < iz["distal"]
+                        for iz in itf_zones
+                    )
+                if not broke_opposing:
+                    continue
+                if "HTF-Confirm" not in z["tags"]:
+                    z["score"] = round(z["score"] + 1.0, 1)
+                    z["tags"].append("HTF-Confirm")
 
-            if not force and zone_id in alerted_state:
-                continue
+            if sector_aligned and "Sector-Aligned" not in z["tags"]:
+                z["score"] = round(z["score"] + 2.0, 1)
+                z["tags"].append("Sector-Aligned")
+
+            buffer = round(max(0.05, cmp * 0.0005), 2)
+            zone_span = abs(z["proximal"] - z["distal"])
+            win_edge = z.get("lotl_mid") if z.get("lotl_mid") else z.get("window_edge", z["proximal"])
 
             if z["type"] == "DEMAND":
-                in_window = (dist <= cmp <= prox * 1.006)
-                entry = round(prox * 1.0005, 2)
-                sl = round(dist * 0.999, 2)
+                use_win = (win_edge > z["proximal"]) and ((win_edge - z["proximal"]) <= 0.5 * max(zone_span, 0.05))
+                base_entry = win_edge if use_win else z["proximal"]
+                entry = round(base_entry + buffer, 2)
+                sl = round(z["distal"] - buffer, 2)
                 risk_ps = entry - sl
                 if risk_ps <= 0:
                     continue
                 target = round(entry + (2.0 * risk_ps), 2)
-                side_label = "LONG (DEMAND ZONE)"
+                if use_win and "WindowGap" not in z["tags"]:
+                    z["tags"].append("WindowGap")
+
+                # Episode-18: Novice Gap down into Demand Zone / Pro Gap
+                if last_bar["Open"] < prev_bar["Low"] and last_bar["Low"] <= entry:
+                    if z.get("is_pro_gap") and "Novice-Into-ProGap" not in z["tags"]:
+                        z["score"] = round(z["score"] + 1.5, 1)
+                        z["tags"].append("Novice-Into-ProGap")
+                    elif "NoviceGap-In" not in z["tags"]:
+                        z["score"] = round(z["score"] + 1.0, 1)
+                        z["tags"].append("NoviceGap-In")
+
+                # Episode-17: Hammer / Rejection inside zone
+                lower_wick = min(last_bar["Open"], last_bar["Close"]) - last_bar["Low"]
+                body_sz = abs(last_bar["Close"] - last_bar["Open"])
+                if last_bar["Low"] <= entry and last_bar["Close"] > last_bar["Open"] and lower_wick >= 1.5 * max(body_sz, 0.01):
+                    if "Candle-Confirm" not in z["tags"]:
+                        z["score"] = round(z["score"] + 0.5, 1)
+                        z["tags"].append("Candle-Confirm")
             else:
-                in_window = (prox * 0.994 <= cmp <= dist)
-                entry = round(prox * 0.9995, 2)
-                sl = round(dist * 1.001, 2)
+                use_win = (win_edge < z["proximal"]) and ((z["proximal"] - win_edge) <= 0.5 * max(zone_span, 0.05))
+                base_entry = win_edge if use_win else z["proximal"]
+                entry = round(base_entry - buffer, 2)
+                sl = round(z["distal"] + buffer, 2)
                 risk_ps = sl - entry
                 if risk_ps <= 0:
                     continue
                 target = round(entry - (2.0 * risk_ps), 2)
-                side_label = "SHORT (SUPPLY ZONE)"
+                if use_win and "WindowGap" not in z["tags"]:
+                    z["tags"].append("WindowGap")
 
-            if not force and not in_window:
+                if last_bar["Open"] > prev_bar["High"] and last_bar["High"] >= entry:
+                    if z.get("is_pro_gap") and "Novice-Into-ProGap" not in z["tags"]:
+                        z["score"] = round(z["score"] + 1.5, 1)
+                        z["tags"].append("Novice-Into-ProGap")
+                    elif "NoviceGap-In" not in z["tags"]:
+                        z["score"] = round(z["score"] + 1.0, 1)
+                        z["tags"].append("NoviceGap-In")
+
+                upper_wick = last_bar["High"] - max(last_bar["Open"], last_bar["Close"])
+                body_sz = abs(last_bar["Close"] - last_bar["Open"])
+                if last_bar["High"] >= entry and last_bar["Close"] < last_bar["Open"] and upper_wick >= 1.5 * max(body_sz, 0.01):
+                    if "Candle-Confirm" not in z["tags"]:
+                        z["score"] = round(z["score"] + 0.5, 1)
+                        z["tags"].append("Candle-Confirm")
+
+            # Episode-19: RSI(14) Divergence or Stochastic(14,3,3) OS/OB inside zone (+1.0 pt max)
+            rsi_now = float(df_15m["rsi14"].iloc[-1])
+            rsi_prev_min = float(df_15m["rsi14"].tail(25).iloc[:-3].min()) if len(df_15m) >= 25 else rsi_now
+            rsi_prev_max = float(df_15m["rsi14"].tail(25).iloc[:-3].max()) if len(df_15m) >= 25 else rsi_now
+            price_prev_min = float(df_15m["Low"].tail(25).iloc[:-3].min()) if len(df_15m) >= 25 else float(last_bar["Low"])
+            price_prev_max = float(df_15m["High"].tail(25).iloc[:-3].max()) if len(df_15m) >= 25 else float(last_bar["High"])
+            stoch_now = float(df_15m["stoch_k"].iloc[-1])
+
+            if z["type"] == "DEMAND":
+                pos_div = (last_bar["Low"] <= price_prev_min * 1.002) and (rsi_now > rsi_prev_min + 2.0)
+                if pos_div and "RSI-Div" not in z["tags"]:
+                    z["score"] = round(z["score"] + 1.0, 1)
+                    z["tags"].append("RSI-Div")
+                elif stoch_now <= 25.0 and "Stoch-OS" not in z["tags"]:
+                    z["score"] = round(z["score"] + 1.0, 1)
+                    z["tags"].append("Stoch-OS")
+            else:
+                neg_div = (last_bar["High"] >= price_prev_max * 0.998) and (rsi_now < rsi_prev_max - 2.0)
+                if neg_div and "RSI-Div" not in z["tags"]:
+                    z["score"] = round(z["score"] + 1.0, 1)
+                    z["tags"].append("RSI-Div")
+                elif stoch_now >= 75.0 and "Stoch-OB" not in z["tags"]:
+                    z["score"] = round(z["score"] + 1.0, 1)
+                    z["tags"].append("Stoch-OB")
+
+            # Episode-20: High-conviction (>=9.0) setups unlock 3:1 + 75m Trailing SL
+            if z["score"] >= 9.0:
+                target = round(entry + (3.0 * risk_ps), 2) if z["type"] == "DEMAND" else round(entry - (3.0 * risk_ps), 2)
+                if "Trail-75m-3R" not in z["tags"]:
+                    z["tags"].append("Trail-75m-3R")
+
+            # Episode-8 & Episode-13 Target Clearance Check
+            d_ema20 = float(df_daily["ema20"].iloc[-1])
+            d_ema20_prev = float(df_daily["ema20"].iloc[-4]) if len(df_daily) >= 4 else d_ema20
+            d_cmp = float(df_daily["Close"].iloc[-1])
+            daily_ema_blocks = False
+            if z["type"] == "DEMAND" and d_cmp < d_ema20 and d_ema20 < d_ema20_prev and (entry < d_ema20 < target):
+                daily_ema_blocks = True
+            elif z["type"] == "SUPPLY" and d_cmp > d_ema20 and d_ema20 > d_ema20_prev and (target < d_ema20 < entry):
+                daily_ema_blocks = True
+
+            if not force and (
+                daily_ema_blocks
+                or has_opposing_obstacle(ltf_zones, z["type"], entry, target)
+                or has_opposing_obstacle(itf_zones, z["type"], entry, target)
+            ):
                 continue
 
-            # Episode-2 Arrival Pressure Check: skip if price crashes into zone on a massive opposing exciting candle
-            curr_bar = df_15m.iloc[-1]
-            heavy_arrival = curr_bar["body_size"] >= (1.8 * curr_bar["atr14"])
-            if not force and z["type"] == "DEMAND" and curr_bar["is_red"] and heavy_arrival:
-                continue
-            if not force and z["type"] == "SUPPLY" and curr_bar["is_green"] and heavy_arrival:
+            if not force and z["score"] < MIN_GTF_SCORE:
                 continue
 
-            qty = max(1, int(RISK_PER_TRADE_INR // risk_ps))
-            entry_type = (
-                "Type 1 (Set & Forget Limit)"
-                if z["score"] >= 7.0
-                else "Type 2/3 (Confirmation Close)"
-            )
-            spread_line = build_fno_spread_suggestion(clean_sym, cmp, z["type"])
-            tags_str = ", ".join(z["tags"]) if z["tags"] else "Standard"
+            # Proximity check: CMP within 1.5% of Entry
+            dist_pct = abs(cmp - entry) / cmp * 100
+            if not force and dist_pct > 1.5:
+                continue
 
-            caption = (
-                f"🚨 <b>Trade from GTF Agent</b>\n"
-                f"📌 <b>{clean_sym}</b> — <b>{side_label}</b>\n"
-                f"💰 <b>CMP:</b> ₹{cmp:.2f} | <b>Score:</b> {z['score']}/7 ({tags_str})\n"
-                f"📐 <b>Pattern:</b> {z['pattern']} (15m) | <b>Entry Mode:</b> {entry_type}\n"
-                f"🧭 <b>1D Curve:</b> {curve_desc} | <b>75m Trend:</b> {itf_trend}\n"
-                f"━━━━━━━━━━━━━━━━━━\n"
-                f"🟢 <b>Entry:</b> ₹{entry:.2f} (Proximal: ₹{prox:.2f})\n"
-                f"🛑 <b>Stop-Loss:</b> ₹{sl:.2f} (Distal: ₹{dist:.2f})\n"
-                f"🎯 <b>Target (2:1):</b> ₹{target:.2f}\n"
-                f"⚖️ <b>Equity Qty (₹{int(RISK_PER_TRADE_INR)} SL):</b> {qty} sh (Risk: ₹{risk_ps:.2f}/sh)\n"
-                f"{spread_line}"
-            )
+            # Episode-10: Capital-Aware Position Sizing (Rs 1,000 SL cap & Rs 30,000 Max Capital)
+            qty_by_risk = max(1, int(RISK_PER_TRADE_INR // risk_ps))
+            qty_by_cap = max(1, int(MAX_CAPITAL_INR // entry))
+            qty = min(qty_by_risk, qty_by_cap)
+            cap_used = round(qty * entry, 0)
+            actual_risk = round(qty * risk_ps, 0)
 
-            chart_buf = render_gtf_chart(df_15m, clean_sym, z, entry, sl, target, itf_trend)
-            trade_meta = {
+            results.append({
                 "symbol": clean_sym,
+                "cmp": round(cmp, 2),
                 "side": z["type"],
-                "pattern": z["pattern"],
-                "score": z["score"],
                 "entry": entry,
                 "sl": sl,
                 "target": target,
                 "qty": qty,
-                "status": "OPEN",
-                "opened_date": datetime.now(IST).strftime("%Y-%m-%d"),
-                "pnl_inr": 0.0
-            }
-            results.append((zone_id, caption, chart_buf, trade_meta))
+                "cap_used": int(cap_used),
+                "actual_risk": int(actual_risk),
+                "score": z["score"],
+                "tags": z["tags"],
+                "itf_trend": itf_trend,
+                "curve_bias": curve_bias,
+                "dist_pct": round(dist_pct, 2),
+                "htf_supported": htf_supported,
+            })
 
     except Exception as e:
-        print(f"[GTF AGENT] Error analyzing {clean_sym}: {e}")
+        print(f"[GTF] Error scanning {symbol}: {e}")
 
+    results.sort(key=lambda x: (x["htf_supported"], x["score"], -x["dist_pct"]), reverse=True)
     return results
 
 
-def run_gtf_agent(symbols: list[str] | None = None):
-    now_ist = datetime.now(IST)
-    watchlist = symbols or load_full_fno_universe()
-    print(f"[{now_ist.strftime('%Y-%m-%d %H:%M:%S IST')}] Running GTF Agent across {len(watchlist)} F&O stocks...")
+def send_telegram(text: str):
+    if not TELEGRAM_BOT_TOKEN or not TELEGRAM_CHAT_ID:
+        print(text)
+        return
+    url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
+    try:
+        requests.post(url, json={"chat_id": TELEGRAM_CHAT_ID, "text": text, "parse_mode": "Markdown"}, timeout=10)
+    except Exception as e:
+        print(f"[GTF] Telegram send failed: {e}")
 
-    alerted_state = load_json(STATE_FILE, {})
-    active_trades = load_json(ACTIVE_TRADES_FILE, {})
+
+def format_alert(item: dict, spread_text: str) -> str:
+    side_label = "LONG (DEMAND ZONE)" if item["side"] == "DEMAND" else "SHORT (SUPPLY ZONE | Intraday/Spread Only)"
+    tags_str = ", ".join(item["tags"])
+    rr_label = "3:1 (Trail 75m)" if "Trail-75m-3R" in item["tags"] else "2:1"
+    return (
+        f"🎯 *GTF MASTER DESK ALERT — {item['symbol']}*\n"
+        f"• *Setup:* {side_label}\n"
+        f"• *GTF Score:* `{item['score']}/14` ({tags_str})\n"
+        f"• *Top-Down:* 75m Trend `{item['itf_trend']}` | Daily Curve `{item['curve_bias']}`\n"
+        f"• *CMP:* `₹{item['cmp']}` (`{item['dist_pct']}%` from Entry)\n"
+        f"• *Entry:* `₹{item['entry']}` | *SL:* `₹{item['sl']}` | *Target ({rr_label}):* `₹{item['target']}`\n"
+        f"• *Cash Equity Size:* `{item['qty']} qty` (Capital `₹{item['cap_used']}` | Max SL `₹{item['actual_risk']}`)\n"
+        f"• *F&O Spread (≤₹30k):* `{spread_text}`"
+    )
+
+
+def run_gtf_scan(target_symbol: str = None):
     sector_cache = {}
-    latest_prices = {}
-    latest_dfs = {}
-    eod_watchlist = []
-    sent_count = 0
+    if target_symbol:
+        sym = target_symbol if target_symbol.endswith(".NS") else f"{target_symbol.upper()}.NS"
+        hits = analyze_single_symbol(sym, sector_cache, force=True)
+        if not hits:
+            return f"ℹ️ No fresh GTF zone found on `{target_symbol.upper()}` right now."
+        best = hits[0]
+        spread_txt = fetch_nse_option_spread(best["symbol"], best["side"], best["cmp"])
+        return format_alert(best, spread_txt)
 
-    for sym in watchlist:
-        clean_sym = sym.replace(".NS", "").strip().upper()
-        matches = analyze_single_symbol(
-            clean_sym, alerted_state, sector_cache,
-            latest_prices=latest_prices,
-            latest_dfs=latest_dfs,
-            eod_watchlist=eod_watchlist,
-            force=False
-        )
-        for zone_id, caption, chart_buf, trade_meta in matches:
-            send_telegram_alert(caption, chart_buf)
-            alerted_state[zone_id] = now_ist.isoformat()
-            active_trades[zone_id] = trade_meta
-            sent_count += 1
-        time.sleep(0.15)
+    state = load_state()
+    if state["count"] >= MAX_DAILY_ALERTS:
+        print(f"[GTF] Daily sniper cap ({MAX_DAILY_ALERTS}) already reached today.")
+        return ""
 
-    update_active_trades_and_trail(latest_prices, latest_dfs, active_trades)
+    symbols = load_symbols()
+    candidates = []
+    for sym in symbols:
+        hits = analyze_single_symbol(sym, sector_cache, force=False)
+        for h in hits:
+            dedup_key = f"{h['symbol']}_{h['side']}_{h['entry']}"
+            if dedup_key not in state["sent_keys"]:
+                candidates.append(h)
 
-    save_json(STATE_FILE, alerted_state)
-    save_json(ACTIVE_TRADES_FILE, active_trades)
+    candidates.sort(key=lambda x: (x["htf_supported"], x["score"], -x["dist_pct"]), reverse=True)
 
-    if now_ist.hour == 15 and now_ist.minute >= 35:
-        send_daily_eod_summary(active_trades, eod_watchlist)
+    sent_now = 0
+    for item in candidates:
+        if state["count"] >= MAX_DAILY_ALERTS:
+            break
+        spread_txt = fetch_nse_option_spread(item["symbol"], item["side"], item["cmp"])
+        msg = format_alert(item, spread_txt)
+        send_telegram(msg)
+        dedup_key = f"{item['symbol']}_{item['side']}_{item['entry']}"
+        state["sent_keys"].append(dedup_key)
+        state["count"] += 1
+        sent_now += 1
+        time.sleep(0.5)
 
-    print(f"[GTF AGENT] Finished. New trades sent: {sent_count}")
+    save_state(state)
+    print(f"[GTF] Scan complete. Candidates: {len(candidates)} | Sent: {sent_now}")
+    return f"GTF Scan complete. Sent {sent_now} alerts."
 
 
 if __name__ == "__main__":
-    run_gtf_agent()
+    import sys
+    arg = sys.argv[1] if len(sys.argv) > 1 else None
+    out = run_gtf_scan(arg)
+    if out:
+        print(out)
