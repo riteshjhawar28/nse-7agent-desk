@@ -456,11 +456,15 @@ _NSE_SESSION = None
 _LOT_SIZE_CACHE = {}
 
 
-def get_nse_session() -> requests.Session:
+def get_nse_session():
     global _NSE_SESSION
     if _NSE_SESSION is not None:
         return _NSE_SESSION
-    sess = requests.Session()
+    try:
+        from curl_cffi import requests as cffi_req
+        sess = cffi_req.Session(impersonate="chrome")
+    except Exception:
+        sess = requests.Session()
     sess.headers.update({
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
         "Accept": "application/json, text/plain, */*",
