@@ -492,37 +492,79 @@ def score_zone(
     return round(freshness + strength + time_base + ema_pts + osc_pts, 1), tags
 
 
-def check_sector_alignment(clean_sym: str, allowed_dir: str, sector_cache: dict) -> bool:
-    idx_ticker = SECTOR_MAP.get(clean_sym)
-    if not idx_ticker:
-        return False
-    try:
-        if idx_ticker not in sector_cache:
-            df_sec = yf.download(idx_ticker, period="15d", interval="15m", progress=False, auto_adjust=True)
-            if isinstance(df_sec.columns, pd.MultiIndex):
-                df_sec.columns = df_sec.columns.get_level_values(0)
-            if df_sec.empty:
-                sector_cache[idx_ticker] = None
-                return False
-            df_sec = add_indicators(df_sec)
-            sector_cache[idx_ticker] = (float(df_sec["Close"].iloc[-1]), detect_gtf_zones(df_sec, lookback=90))
+def check_sector_alignment(clean_sym: str, allowed_dir: str, sector_cache: dict) -> tuple[bool, bool]:
+    """Episode-16 Sectoral Analysis: returns (is_aligned_plus2, is_blocked_by_opposing_sector)."""
+    sector_map = {
+        "SBIN": "^CNXPSUBANK", "BANKBARODA": "^CNXPSUBANK", "CANBK": "^CNXPSUBANK", "PNB": "^CNXPSUBANK",
+        "UNIONBANK": "^CNXPSUBANK", "INDIANB": "^CNXPSUBANK", "BANKINDIA": "^CNXPSUBANK", "MAHABANK": "^CNXPSUBANK",
+        "HDFCBANK": "^NSEBANK", "ICICIBANK": "^NSEBANK", "KOTAKBANK": "^NSEBANK", "AXISBANK": "^NSEBANK",
+        "INDUSINDBK": "^NSEBANK", "FEDERALBNK": "^NSEBANK", "IDFCFIRSTB": "^NSEBANK", "AUBANK": "^NSEBANK",
+        "BAJFINANCE": "NIFTY_FIN_SERVICE.NS", "BAJAJFINSV": "NIFTY_FIN_SERVICE.NS", "CHOLAFIN": "NIFTY_FIN_SERVICE.NS",
+        "SHRIRAMFIN": "NIFTY_FIN_SERVICE.NS", "MUTHOOTFIN": "NIFTY_FIN_SERVICE.NS", "PFC": "NIFTY_FIN_SERVICE.NS",
+        "RECLTD": "NIFTY_FIN_SERVICE.NS", "SBILIFE": "NIFTY_FIN_SERVICE.NS", "HDFCLIFE": "NIFTY_FIN_SERVICE.NS",
+        "TCS": "^CNXIT", "INFY": "^CNXIT", "WIPRO": "^CNXIT", "HCLTECH": "^CNXIT", "TECHM": "^CNXIT",
+        "LTIM": "^CNXIT", "COFORGE": "^CNXIT", "PERSISTENT": "^CNXIT", "MPHASIS": "^CNXIT",
+        "TATAMOTORS": "^CNXAUTO", "M&M": "^CNXAUTO", "MARUTI": "^CNXAUTO", "BAJAJ-AUTO": "^CNXAUTO",
+        "EICHERMOT": "^CNXAUTO", "HEROMOTOCO": "^CNXAUTO", "TVSMOTOR": "^CNXAUTO", "ASHOKLEY": "^CNXAUTO",
+        "SUNPHARMA": "^CNXPHARMA", "CIPLA": "^CNXPHARMA", "DRREDDY": "^CNXPHARMA", "DIVISLAB": "^CNXPHARMA",
+        "LUPIN": "^CNXPHARMA", "AUROPHARMA": "^CNXPHARMA", "TORNTPHARM": "^CNXPHARMA", "ZYDUSLIFE": "^CNXPHARMA",
+        "TATASTEEL": "^CNXMETAL", "HINDALCO": "^CNXMETAL", "JSWSTEEL": "^CNXMETAL", "VEDL": "^CNXMETAL",
+        "JINDALSTEL": "^CNXMETAL", "NMDC": "^CNXMETAL", "SAIL": "^CNXMETAL", "NATIONALUM": "^CNXMETAL",
+        "HINDUNILVR": "^CNXFMCG", "ITC": "^CNXFMCG", "NESTLEIND": "^CNXFMCG", "BRITANNIA": "^CNXFMCG",
+        "TATACONSUM": "^CNXFMCG", "GODREJCP": "^CNXFMCG", "DABUR": "^CNXFMCG", "MARICO": "^CNXFMCG",
+        "RELIANCE": "^CNXENERGY", "ONGC": "^CNXENERGY", "NTPC": "^CNXENERGY", "POWERGRID": "^CNXENERGY",
+        "COALINDIA": "^CNXENERGY", "BPCL": "^CNXENERGY", "IOC": "^CNXENERGY", "GAIL": "^CNXENERGY",
+        "DLF": "^CNXREALTY", "GODREJPROP": "^CNXREALTY", "OBEROIRLTY": "^CNXREALTY", "LODHA": "^CNXREALTY",
+        "PRESTIGE": "^CNXREALTY", "PHOENIXLTD": "^CNXREALTY"
+    }
+    tickers_to_check = ["^NSEI"]
+    sec_ticker = sector_map.get(clean_sym)
+    if sec_ticker and sec_ticker not in tickers_to_check:
+        tickers_to_check.append(sec_ticker)
 
-        cached = sector_cache.get(idx_ticker)
-        if not cached:
-            return False
-        sec_cmp, sec_zones = cached
-        for sz in sec_zones:
-            if sz["type"] == allowed_dir:
+    aligned = False
+    blocked = False
+    opposing_dir = "SUPPLY" if allowed_dir == "DEMAND" else "DEMAND"
+
+    for idx_sym in tickers_to_check:
+        try:
+            if idx_sym not in sector_cache:
+                df_s15 = yf.download(idx_sym, period="20d", interval="15m", progress=False, auto_adjust=True)
+                df_s1d = yf.download(idx_sym, period="1y", interval="1d", progress=False, auto_adjust=True)
+                if isinstance(df_s15.columns, pd.MultiIndex):
+                    df_s15.columns = df_s15.columns.get_level_values(0)
+                if isinstance(df_s1d.columns, pd.MultiIndex):
+                    df_s1d.columns = df_s1d.columns.get_level_values(0)
+                if df_s15.empty:
+                    sector_cache[idx_sym] = None
+                    continue
+                df_s15 = add_indicators(df_s15)
+                df_s75 = df_s15.resample("75min").agg({
+                    "Open": "first", "High": "max", "Low": "min", "Close": "last", "Volume": "sum"
+                }).dropna()
+                zones_all = detect_gtf_zones(df_s15, lookback=100)
+                if len(df_s75) >= 25:
+                    zones_all += detect_gtf_zones(add_indicators(df_s75), lookback=70)
+                if not df_s1d.empty and len(df_s1d) >= 30:
+                    zones_all += detect_gtf_zones(add_indicators(df_s1d), lookback=120)
+                sector_cache[idx_sym] = (float(df_s15["Close"].iloc[-1]), zones_all)
+
+            cached = sector_cache.get(idx_sym)
+            if not cached:
+                continue
+            s_cmp, s_zones = cached
+            for sz in s_zones:
                 low_z, high_z = min(sz["proximal"], sz["distal"]), max(sz["proximal"], sz["distal"])
-                if low_z * 0.996 <= sec_cmp <= high_z * 1.004:
-                    return True
-    except Exception:
-        return False
-    return False
+                if low_z * 0.996 <= s_cmp <= high_z * 1.004:
+                    if sz["type"] == allowed_dir:
+                        aligned = True
+                    elif sz["type"] == opposing_dir and idx_sym != "^NSEI":
+                        blocked = True
+        except Exception:
+            continue
 
+    return aligned, blocked
 
-_NSE_SESSION = None
-_LOT_SIZE_CACHE = {}
 
 
 def get_nse_session():
@@ -923,9 +965,11 @@ def analyze_single_symbol(
 
         ltf_zones = detect_gtf_zones(df_15m, max_base=5, lookback=120)
         itf_zones = detect_gtf_zones(df_75m, max_base=5, lookback=80)
-        sector_aligned = False
+        sector_aligned, sector_blocked = (False, False)
         if allowed_dir in ("DEMAND", "SUPPLY"):
-            sector_aligned = check_sector_alignment(clean_sym, allowed_dir, sector_cache)
+            sector_aligned, sector_blocked = check_sector_alignment(clean_sym, allowed_dir, sector_cache)
+        if not force and sector_blocked:
+            return results
 
         for z in ltf_zones:
             if allowed_dir != "BOTH" and z["type"] != allowed_dir:
