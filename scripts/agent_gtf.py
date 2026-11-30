@@ -301,17 +301,23 @@ def detect_gtf_zones(df: pd.DataFrame, max_base: int = 5, lookback: int = 120) -
         post_slice = sub.iloc[b_end + 1:]
 
         if leg_out["is_green"] and leg_out["Close"] > max(leg_in["Open"], leg_in["Close"]):
+            if leg_out["body_size"] < 0.9 * leg_in["body_size"]:
+                i = b_end
+                continue
             pattern = "DBR" if leg_in["is_red"] else "RBR"
             proximal = float(base_slice[["Open", "Close"]].max().max())
-            distal = float(min(base_slice["Low"].min(), leg_in["Low"], leg_out["Low"]))
+            distal = float(base_slice["Low"].min())
 
             if proximal > distal:
                 if len(post_slice) > 0 and post_slice["Low"].min() < distal:
                     i = b_end
                     continue
                 touches = int((post_slice["Low"] <= proximal).sum()) if len(post_slice) > 0 else 0
-                if touches <= 1:
+                if touches == 0:
                     score, tags = score_zone(sub, b_end, base_count, touches, proximal, distal, "DEMAND")
+                    if pattern == "DBR":
+                        score = round(score + 0.5, 1)
+                        tags.append("Reversal")
                     raw_zones.append({
                         "type": "DEMAND",
                         "pattern": pattern,
@@ -326,17 +332,23 @@ def detect_gtf_zones(df: pd.DataFrame, max_base: int = 5, lookback: int = 120) -
                     })
 
         elif leg_out["is_red"] and leg_out["Close"] < min(leg_in["Open"], leg_in["Close"]):
+            if leg_out["body_size"] < 0.9 * leg_in["body_size"]:
+                i = b_end
+                continue
             pattern = "RBD" if leg_in["is_green"] else "DBD"
             proximal = float(base_slice[["Open", "Close"]].min().min())
-            distal = float(max(base_slice["High"].max(), leg_in["High"], leg_out["High"]))
+            distal = float(base_slice["High"].max())
 
             if distal > proximal:
                 if len(post_slice) > 0 and post_slice["High"].max() > distal:
                     i = b_end
                     continue
                 touches = int((post_slice["High"] >= proximal).sum()) if len(post_slice) > 0 else 0
-                if touches <= 1:
+                if touches == 0:
                     score, tags = score_zone(sub, b_end, base_count, touches, proximal, distal, "SUPPLY")
+                    if pattern == "RBD":
+                        score = round(score + 0.5, 1)
+                        tags.append("Reversal")
                     raw_zones.append({
                         "type": "SUPPLY",
                         "pattern": pattern,
