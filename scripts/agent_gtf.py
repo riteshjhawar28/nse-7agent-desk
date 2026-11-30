@@ -207,8 +207,15 @@ def add_indicators(df: pd.DataFrame) -> pd.DataFrame:
     df["body_pct"] = (body / rng).fillna(0)
     df["is_green"] = df["Close"] > df["Open"]
     df["is_red"] = df["Close"] < df["Open"]
-    df["is_exciting"] = df["body_pct"] > 0.50
-    df["is_base"] = df["body_pct"] <= 0.50
+    df["body_size"] = body
+    tr = pd.concat([
+        (df["High"] - df["Low"]),
+        (df["High"] - df["Close"].shift(1)).abs(),
+        (df["Low"] - df["Close"].shift(1)).abs()
+    ], axis=1).max(axis=1)
+    df["atr14"] = tr.rolling(14).mean().bfill().fillna(rng)
+    df["is_exciting"] = (df["body_pct"] > 0.50) & (df["body_size"] >= 0.85 * df["atr14"])
+    df["is_base"] = ~df["is_exciting"]
 
     df["ema20"] = df["Close"].ewm(span=20, adjust=False).mean()
     df["ema50"] = df["Close"].ewm(span=50, adjust=False).mean()
@@ -396,12 +403,16 @@ def score_zone(
         and df["is_exciting"].iloc[leg_out_idx + 1]
         and df["is_green"].iloc[leg_out_idx + 1] == leg_out["is_green"]
     )
+    is_explosive_single = leg_out["body_size"] >= (1.8 * leg_out["atr14"])
     if has_gap:
         strength = 2.0
         tags.append("ProGap")
     elif has_2_exc:
         strength = 2.0
         tags.append("2xExciting")
+    elif is_explosive_single:
+        strength = 2.0
+        tags.append("ExplosiveLegOut")
 
     time_base = 2.0 if base_count <= 3 else (1.0 if base_count <= 5 else 0.0)
 
@@ -901,6 +912,14 @@ def analyze_single_symbol(
                 side_label = "SHORT (SUPPLY ZONE)"
 
             if not force and not in_window:
+                continue
+
+            # Episode-2 Arrival Pressure Check: skip if price crashes into zone on a massive opposing exciting candle
+            curr_bar = df_15m.iloc[-1]
+            heavy_arrival = curr_bar["body_size"] >= (1.8 * curr_bar["atr14"])
+            if not force and z["type"] == "DEMAND" and curr_bar["is_red"] and heavy_arrival:
+                continue
+            if not force and z["type"] == "SUPPLY" and curr_bar["is_green"] and heavy_arrival:
                 continue
 
             qty = max(1, int(RISK_PER_TRADE_INR // risk_ps))
