@@ -18,8 +18,8 @@ except ImportError:
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "").strip()
 
-MIN_GTF_SCORE = float(os.getenv("MIN_GTF_SCORE", "6.0"))
-MAX_DAILY_ALERTS = int(os.getenv("MAX_DAILY_ALERTS", "2"))
+MIN_GTF_SCORE = float(os.getenv("MIN_GTF_SCORE", "7.0"))
+MAX_DAILY_ALERTS = int(os.getenv("MAX_DAILY_ALERTS", "5"))
 RISK_PER_TRADE_INR = float(os.getenv("RISK_PER_TRADE_INR", "1000"))
 MAX_CAPITAL_INR = float(os.getenv("MAX_CAPITAL_INR", "30000"))
 
