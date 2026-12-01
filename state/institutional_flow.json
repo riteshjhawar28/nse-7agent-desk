@@ -1,8 +1,18 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-01 09:20 IST",
+  "timestamp": "2026-12-01 09:22 IST",
   "new_deals": [],
-  "new_footprints": [],
+  "new_footprints": [
+    {
+      "key": "TCS_2026-12-01 14:45",
+      "symbol": "TCS",
+      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
+      "ltp": 2624.1,
+      "chg_pct": 0.47,
+      "vol_x": 2.62,
+      "turnover_cr": 45.81
+    }
+  ],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
