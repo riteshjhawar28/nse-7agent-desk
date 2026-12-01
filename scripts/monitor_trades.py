@@ -1,5 +1,9 @@
 import os, json
-from dotenv import load_dotenv
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
 from nsepython import nse_quote_ltp
 from send_alert import send_telegram
 
