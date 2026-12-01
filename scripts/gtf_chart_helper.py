@@ -4,6 +4,7 @@ import yfinance as yf
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle
 
 def send_gtf_chart_alert(caption: str, symbol: str = "", prices=None, entry: float = None, sl: float = None, target: float = None):
     token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
@@ -14,32 +15,62 @@ def send_gtf_chart_alert(caption: str, symbol: str = "", prices=None, entry: flo
 
     chart_path = None
     try:
-        series = list(prices) if prices is not None and len(prices) > 1 else []
-        if not series and symbol:
-            ticker = symbol if symbol.endswith(".NS") else f"{symbol}.NS"
-            df = yf.download(ticker, period="5d", interval="15m", progress=False, auto_adjust=True)
-            if df is not None and not df.empty and "Close" in df:
-                close_col = df["Close"].iloc[:, 0] if hasattr(df["Close"], "ndim") and df["Close"].ndim > 1 else df["Close"]
-                series = close_col.dropna().tail(60).tolist()
+        clean = (symbol or "").replace(".NS", "").replace(".BO", "").strip()
+        df = None
+        if clean:
+            raw = yf.download(f"{clean}.NS", period="5d", interval="15m", progress=False, auto_adjust=True)
+            if raw is not None and not raw.empty:
+                if hasattr(raw.columns, "nlevels") and raw.columns.nlevels > 1:
+                    raw.columns = raw.columns.get_level_values(0)
+                df = raw.dropna(subset=["Open", "High", "Low", "Close"]).tail(60).copy()
 
-        if len(series) > 1:
-            fig, ax = plt.subplots(figsize=(8, 4))
-            ax.plot(range(len(series)), series, linewidth=1.6, label=f"{symbol} 15m Close")
+        if df is not None and len(df) > 5:
+            fig, ax = plt.subplots(figsize=(9, 4.5))
+            opens = df["Open"].astype(float).tolist()
+            highs = df["High"].astype(float).tolist()
+            lows = df["Low"].astype(float).tolist()
+            closes = df["Close"].astype(float).tolist()
+            labels = [idx.strftime("%d %H:%M") if hasattr(idx, "strftime") else str(i) for i, idx in enumerate(df.index)]
+
+            for i in range(len(closes)):
+                is_bull = closes[i] >= opens[i]
+                color = "#16a34a" if is_bull else "#dc2626"
+                ax.plot([i, i], [lows[i], highs[i]], color=color, linewidth=1.0)
+                body_low = min(opens[i], closes[i])
+                body_h = max(abs(closes[i] - opens[i]), 0.05)
+                ax.add_patch(Rectangle((i - 0.32, body_low), 0.64, body_h, facecolor=color, edgecolor=color, alpha=0.85))
+
+            if len(closes) >= 20:
+                ema20 = df["Close"].astype(float).ewm(span=20, adjust=False).mean().tolist()
+                ax.plot(range(len(ema20)), ema20, color="#2563eb", linewidth=1.3, label="EMA 20")
+
+            if entry is not None and sl is not None:
+                z_bot = min(float(entry), float(sl))
+                z_top = max(float(entry), float(sl))
+                ax.axhspan(z_bot, z_top, color="#22c55e", alpha=0.15, label="Zone (Entry–SL)")
+
             if entry is not None:
-                ax.axhline(float(entry), linestyle="--", linewidth=1.2, label=f"Entry: {entry}")
+                ax.axhline(float(entry), color="#0284c7", linestyle="--", linewidth=1.2, label=f"Entry: {float(entry):.2f}")
             if sl is not None:
-                ax.axhline(float(sl), linestyle=":", linewidth=1.2, label=f"SL: {sl}")
+                ax.axhline(float(sl), color="#dc2626", linestyle=":", linewidth=1.2, label=f"SL: {float(sl):.2f}")
             if target is not None:
-                ax.axhline(float(target), linestyle="-.", linewidth=1.2, label=f"Target: {target}")
-            ax.set_title(f"GTF Setup — {symbol}")
-            ax.legend(loc="best", fontsize=8)
+                ax.axhline(float(target), color="#15803d", linestyle="-.", linewidth=1.2, label=f"Target: {float(target):.2f}")
+
+            step = max(1, len(labels) // 8)
+            ticks = list(range(0, len(labels), step))
+            ax.set_xticks(ticks)
+            ax.set_xticklabels([labels[t] for t in ticks], rotation=25, ha="right", fontsize=8)
+            ax.set_title(f"GTF 15m Chart — {clean}")
+            ax.legend(loc="upper left", fontsize=8, ncol=2)
             ax.grid(True, alpha=0.25)
             fig.tight_layout()
-            chart_path = f"/tmp/gtf_{symbol or 'alert'}.png"
-            fig.savefig(chart_path, dpi=120)
+
+            safe_sym = (clean or "alert").replace("/", "_")
+            chart_path = f"/tmp/gtf_{safe_sym}.png"
+            fig.savefig(chart_path, dpi=130)
             plt.close(fig)
     except Exception as e:
-        print(f"[GTF] Chart render skipped ({e})")
+        print(f"[GTF] Chart render error ({symbol}): {e}")
         chart_path = None
 
     if chart_path and os.path.exists(chart_path):
