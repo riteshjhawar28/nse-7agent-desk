@@ -1,33 +1,8 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-01 08:23 IST",
-  "new_deals": [
-    {
-      "symbol": "CORONA",
-      "side": "BUY",
-      "val_cr": 512.41,
-      "px": 2216.47,
-      "client": "Institutional Block"
-    },
-    {
-      "symbol": "ZETWERK",
-      "side": "BUY",
-      "val_cr": 250.0,
-      "px": 188.5,
-      "client": "Institutional Block"
-    }
-  ],
-  "new_footprints": [
-    {
-      "key": "KEI_2026-12-01 13:45",
-      "symbol": "KEI",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 3772.0,
-      "chg_pct": 0.71,
-      "vol_x": 3.37,
-      "turnover_cr": 30.33
-    }
-  ],
+  "timestamp": "2026-12-01 08:24 IST",
+  "new_deals": [],
+  "new_footprints": [],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
