@@ -2,7 +2,10 @@ from data_fetcher import fetch_ohlcv
 import json
 from datetime import datetime, timedelta
 import pandas as pd
-from openchart import NSEData
+try:
+    from openchart import NSEData
+except ImportError:
+    NSEData = None
 
 def fetch_15m(nse, symbol: str):
     if nse is None:
