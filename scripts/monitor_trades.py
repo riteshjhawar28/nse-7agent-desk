@@ -1,13 +1,13 @@
-import os, json
 try:
     from dotenv import load_dotenv
     load_dotenv()
 except ImportError:
     pass
+
+import os, json
 from nsepython import nse_quote_ltp
 from send_alert import send_telegram
 
-load_dotenv()
 MAX_LOSS = float(os.getenv("MAX_LOSS_PER_TRADE", "1000"))
 STATE_FILE = "state/active_trades.json"
 
