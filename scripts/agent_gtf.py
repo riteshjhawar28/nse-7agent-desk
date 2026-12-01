@@ -899,13 +899,23 @@ def run_gtf_scan(target_symbol: str = None):
         print(f"[GTF] Daily sniper cap ({MAX_DAILY_ALERTS}) already reached today.")
         return ""
 
-    symbols = load_symbols()
+    target_sym = os.getenv("GTF_TARGET_SYMBOL", "").strip().upper()
+
+    if target_sym:
+
+        norm_sym = target_sym if target_sym.endswith(".NS") or target_sym.startswith("^") else f"{target_sym}.NS"
+
+        symbols = [norm_sym]
+
+    else:
+
+        symbols = load_symbols()
     candidates = []
     for sym in symbols:
         hits = analyze_single_symbol(sym, sector_cache, force=False)
         for h in hits:
             dedup_key = f"{h['symbol']}_{h['side']}_{h['entry']}"
-            if dedup_key not in state["sent_keys"]:
+            if target_sym or dedup_key not in state["sent_keys"]:
                 candidates.append(h)
 
     candidates.sort(key=lambda x: (x["htf_supported"], x["score"], -x["dist_pct"]), reverse=True)
@@ -934,4 +944,5 @@ if __name__ == "__main__":
     out = run_gtf_scan(arg)
     if out:
         print(out)
+
 
