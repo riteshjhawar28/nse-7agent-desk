@@ -1,824 +1,698 @@
 [
   {
-    "symbol": "360ONE",
-    "ltp": 1230.0,
-    "vwap": 1222.71,
-    "bias": "BULLISH"
+    "symbol": "APLAPOLLO",
+    "ltp": 1562.0,
+    "vwap": 1567.4,
+    "bias": "BEARISH"
   },
   {
-    "symbol": "APLAPOLLO",
-    "ltp": 1509.5,
-    "vwap": 1527.42,
+    "symbol": "AUBANK",
+    "ltp": 974.0,
+    "vwap": 988.78,
     "bias": "BEARISH"
   },
   {
     "symbol": "ADANIENSOL",
-    "ltp": 1337.0,
-    "vwap": 1361.44,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "ADANIENT",
-    "ltp": 2640.4,
-    "vwap": 2664.66,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "ADANIGREEN",
-    "ltp": 1327.6,
-    "vwap": 1340.45,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "ADANIPORTS",
-    "ltp": 1880.0,
-    "vwap": 1922.69,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "ADANIPOWER",
-    "ltp": 205.25,
-    "vwap": 207.95,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "ALKEM",
-    "ltp": 5130.0,
-    "vwap": 5112.35,
+    "ltp": 1329.2,
+    "vwap": 1306.16,
     "bias": "BULLISH"
   },
   {
-    "symbol": "AMBER",
-    "ltp": 6769.0,
-    "vwap": 6822.73,
+    "symbol": "ADANIGREEN",
+    "ltp": 1207.7,
+    "vwap": 1219.14,
+    "bias": "BEARISH"
+  },
+  {
+    "symbol": "ABCAPITAL",
+    "ltp": 418.5,
+    "vwap": 420.77,
     "bias": "BEARISH"
   },
   {
     "symbol": "AMBUJACEM",
-    "ltp": 385.3,
-    "vwap": 388.18,
+    "ltp": 385.8,
+    "vwap": 387.38,
     "bias": "BEARISH"
   },
   {
     "symbol": "ANANDRATHI",
-    "ltp": 2412.2,
-    "vwap": 2425.44,
+    "ltp": 2444.8,
+    "vwap": 2448.58,
     "bias": "BEARISH"
   },
   {
-    "symbol": "APARINDS",
-    "ltp": 14160.0,
-    "vwap": 14314.46,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "APOLLOHOSP",
-    "ltp": 9128.0,
-    "vwap": 9182.31,
+    "symbol": "ANGELONE",
+    "ltp": 385.35,
+    "vwap": 387.6,
     "bias": "BEARISH"
   },
   {
     "symbol": "ASHOKLEY",
-    "ltp": 151.42,
-    "vwap": 151.96,
+    "ltp": 149.12,
+    "vwap": 149.86,
     "bias": "BEARISH"
   },
   {
     "symbol": "ASTRAL",
-    "ltp": 1262.5,
-    "vwap": 1266.22,
+    "ltp": 1259.2,
+    "vwap": 1260.27,
     "bias": "BEARISH"
   },
   {
     "symbol": "AUROPHARMA",
-    "ltp": 1791.8,
-    "vwap": 1800.26,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "AXISBANK",
-    "ltp": 1380.1,
-    "vwap": 1387.2,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "BSE",
-    "ltp": 3945.0,
-    "vwap": 4015.54,
-    "bias": "BEARISH"
+    "ltp": 1846.3,
+    "vwap": 1837.82,
+    "bias": "BULLISH"
   },
   {
     "symbol": "BAJAJ-AUTO",
-    "ltp": 10485.0,
-    "vwap": 10608.79,
+    "ltp": 10250.0,
+    "vwap": 10296.74,
     "bias": "BEARISH"
   },
   {
     "symbol": "BAJFINANCE",
-    "ltp": 1080.0,
-    "vwap": 1092.28,
+    "ltp": 1085.5,
+    "vwap": 1087.51,
     "bias": "BEARISH"
   },
   {
     "symbol": "BAJAJFINSV",
-    "ltp": 1849.0,
-    "vwap": 1860.93,
+    "ltp": 1848.8,
+    "vwap": 1866.64,
     "bias": "BEARISH"
   },
   {
     "symbol": "BANDHANBNK",
-    "ltp": 166.66,
-    "vwap": 167.19,
+    "ltp": 166.68,
+    "vwap": 168.06,
     "bias": "BEARISH"
   },
   {
-    "symbol": "BEL",
-    "ltp": 411.45,
-    "vwap": 411.15,
+    "symbol": "MAHABANK",
+    "ltp": 100.35,
+    "vwap": 99.81,
     "bias": "BULLISH"
   },
   {
-    "symbol": "BPCL",
-    "ltp": 308.55,
-    "vwap": 307.71,
+    "symbol": "BEL",
+    "ltp": 420.3,
+    "vwap": 417.69,
+    "bias": "BULLISH"
+  },
+  {
+    "symbol": "BHEL",
+    "ltp": 444.85,
+    "vwap": 439.92,
     "bias": "BULLISH"
   },
   {
     "symbol": "BHARTIARTL",
-    "ltp": 2067.9,
-    "vwap": 2070.29,
+    "ltp": 2098.2,
+    "vwap": 2107.2,
     "bias": "BEARISH"
   },
   {
     "symbol": "BIOCON",
-    "ltp": 362.0,
-    "vwap": 363.53,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "BOSCHLTD",
-    "ltp": 49170.0,
-    "vwap": 49024.16,
+    "ltp": 368.8,
+    "vwap": 364.15,
     "bias": "BULLISH"
   },
   {
-    "symbol": "BRITANNIA",
-    "ltp": 5065.0,
-    "vwap": 5106.24,
+    "symbol": "CGPOWER",
+    "ltp": 823.25,
+    "vwap": 815.61,
+    "bias": "BULLISH"
+  },
+  {
+    "symbol": "CDSL",
+    "ltp": 1464.0,
+    "vwap": 1474.29,
     "bias": "BEARISH"
   },
   {
     "symbol": "CHOLAFIN",
-    "ltp": 1802.0,
-    "vwap": 1813.88,
+    "ltp": 1798.2,
+    "vwap": 1802.22,
     "bias": "BEARISH"
   },
   {
     "symbol": "CIPLA",
-    "ltp": 1439.9,
-    "vwap": 1442.29,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "CUB",
-    "ltp": 233.1,
-    "vwap": 235.19,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "COLPAL",
-    "ltp": 1770.0,
-    "vwap": 1784.52,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "CAMS",
-    "ltp": 740.0,
-    "vwap": 748.0,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "CONCOR",
-    "ltp": 420.7,
-    "vwap": 422.07,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "CROMPTON",
-    "ltp": 211.0,
-    "vwap": 211.73,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "CUMMINSIND",
-    "ltp": 4205.5,
-    "vwap": 4192.4,
+    "ltp": 1464.2,
+    "vwap": 1454.92,
     "bias": "BULLISH"
   },
   {
-    "symbol": "DLF",
-    "ltp": 805.45,
-    "vwap": 805.6,
+    "symbol": "CUB",
+    "ltp": 226.79,
+    "vwap": 231.12,
+    "bias": "BEARISH"
+  },
+  {
+    "symbol": "COALINDIA",
+    "ltp": 397.2,
+    "vwap": 394.4,
+    "bias": "BULLISH"
+  },
+  {
+    "symbol": "CAMS",
+    "ltp": 730.6,
+    "vwap": 734.42,
+    "bias": "BEARISH"
+  },
+  {
+    "symbol": "COROMANDEL",
+    "ltp": 1956.6,
+    "vwap": 1959.82,
+    "bias": "BEARISH"
+  },
+  {
+    "symbol": "DABUR",
+    "ltp": 416.0,
+    "vwap": 413.05,
+    "bias": "BULLISH"
+  },
+  {
+    "symbol": "DELHIVERY",
+    "ltp": 460.85,
+    "vwap": 464.22,
     "bias": "BEARISH"
   },
   {
     "symbol": "DIVISLAB",
-    "ltp": 11560.0,
-    "vwap": 11636.18,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "DRREDDY",
-    "ltp": 1381.7,
-    "vwap": 1383.62,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "ETERNAL",
-    "ltp": 363.0,
-    "vwap": 364.25,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "EICHERMOT",
-    "ltp": 8003.5,
-    "vwap": 8119.45,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "FORCEMOT",
-    "ltp": 20179.0,
-    "vwap": 20365.34,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "NYKAA",
-    "ltp": 350.65,
-    "vwap": 353.07,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "FORTIS",
-    "ltp": 832.0,
-    "vwap": 831.04,
+    "ltp": 12107.0,
+    "vwap": 12054.87,
     "bias": "BULLISH"
   },
   {
     "symbol": "GAIL",
-    "ltp": 185.0,
-    "vwap": 186.25,
-    "bias": "BEARISH"
+    "ltp": 192.04,
+    "vwap": 190.12,
+    "bias": "BULLISH"
   },
   {
     "symbol": "GMRAIRPORT",
-    "ltp": 99.26,
-    "vwap": 100.1,
+    "ltp": 100.4,
+    "vwap": 100.75,
     "bias": "BEARISH"
   },
   {
     "symbol": "GLENMARK",
-    "ltp": 2834.9,
-    "vwap": 2811.34,
+    "ltp": 2922.7,
+    "vwap": 2885.08,
     "bias": "BULLISH"
   },
   {
     "symbol": "GODFRYPHLP",
-    "ltp": 1797.0,
-    "vwap": 1796.01,
-    "bias": "BULLISH"
+    "ltp": 1873.9,
+    "vwap": 1890.78,
+    "bias": "BEARISH"
   },
   {
     "symbol": "GODREJCP",
-    "ltp": 918.9,
-    "vwap": 927.84,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "GODREJPROP",
-    "ltp": 1943.0,
-    "vwap": 1997.59,
-    "bias": "BEARISH"
+    "ltp": 927.05,
+    "vwap": 924.99,
+    "bias": "BULLISH"
   },
   {
     "symbol": "GRASIM",
-    "ltp": 3124.2,
-    "vwap": 3161.28,
+    "ltp": 3161.9,
+    "vwap": 3181.89,
     "bias": "BEARISH"
   },
   {
     "symbol": "HCLTECH",
-    "ltp": 1424.1,
-    "vwap": 1433.38,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "HDFCAMC",
-    "ltp": 2706.0,
-    "vwap": 2706.8,
-    "bias": "BEARISH"
+    "ltp": 1442.0,
+    "vwap": 1427.02,
+    "bias": "BULLISH"
   },
   {
     "symbol": "HDFCBANK",
-    "ltp": 857.25,
-    "vwap": 862.04,
-    "bias": "BEARISH"
+    "ltp": 872.0,
+    "vwap": 867.51,
+    "bias": "BULLISH"
   },
   {
     "symbol": "HDFCLIFE",
-    "ltp": 588.45,
-    "vwap": 589.93,
+    "ltp": 592.3,
+    "vwap": 597.51,
     "bias": "BEARISH"
   },
   {
-    "symbol": "HAVELLS",
-    "ltp": 1142.4,
-    "vwap": 1151.11,
+    "symbol": "HINDALCO",
+    "ltp": 916.4,
+    "vwap": 917.41,
     "bias": "BEARISH"
   },
   {
-    "symbol": "HEROMOTOCO",
-    "ltp": 5701.0,
-    "vwap": 5789.44,
-    "bias": "BEARISH"
+    "symbol": "HAL",
+    "ltp": 5409.5,
+    "vwap": 5369.86,
+    "bias": "BULLISH"
   },
   {
     "symbol": "HINDPETRO",
-    "ltp": 386.0,
-    "vwap": 385.52,
+    "ltp": 387.0,
+    "vwap": 384.62,
     "bias": "BULLISH"
   },
   {
     "symbol": "HINDUNILVR",
-    "ltp": 2117.2,
-    "vwap": 2133.16,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "POWERINDIA",
-    "ltp": 31120.0,
-    "vwap": 31000.43,
+    "ltp": 2159.2,
+    "vwap": 2156.4,
     "bias": "BULLISH"
   },
   {
-    "symbol": "HYUNDAI",
-    "ltp": 2006.0,
-    "vwap": 2020.4,
-    "bias": "BEARISH"
+    "symbol": "HINDZINC",
+    "ltp": 544.4,
+    "vwap": 543.99,
+    "bias": "BULLISH"
   },
   {
-    "symbol": "ICICIBANK",
-    "ltp": 1593.4,
-    "vwap": 1596.97,
-    "bias": "BEARISH"
+    "symbol": "POWERINDIA",
+    "ltp": 33420.0,
+    "vwap": 32857.09,
+    "bias": "BULLISH"
   },
   {
     "symbol": "ICICILIFE",
-    "ltp": 468.0,
-    "vwap": 468.18,
+    "ltp": 489.5,
+    "vwap": 491.67,
     "bias": "BEARISH"
   },
   {
     "symbol": "ICICIGI",
-    "ltp": 1738.5,
-    "vwap": 1741.97,
+    "ltp": 1726.1,
+    "vwap": 1739.61,
     "bias": "BEARISH"
   },
   {
     "symbol": "IDFCFIRSTB",
-    "ltp": 86.8,
-    "vwap": 87.64,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "ITC",
-    "ltp": 304.7,
-    "vwap": 304.93,
+    "ltp": 87.71,
+    "vwap": 88.11,
     "bias": "BEARISH"
   },
   {
     "symbol": "INDIANB",
-    "ltp": 929.85,
-    "vwap": 934.38,
+    "ltp": 932.45,
+    "vwap": 937.01,
     "bias": "BEARISH"
+  },
+  {
+    "symbol": "IOC",
+    "ltp": 145.7,
+    "vwap": 144.7,
+    "bias": "BULLISH"
   },
   {
     "symbol": "INDUSTOWER",
-    "ltp": 377.65,
-    "vwap": 379.9,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "INDUSINDBK",
-    "ltp": 958.4,
-    "vwap": 968.63,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "NAUKRI",
-    "ltp": 1203.8,
-    "vwap": 1217.06,
-    "bias": "BEARISH"
+    "ltp": 384.1,
+    "vwap": 382.37,
+    "bias": "BULLISH"
   },
   {
     "symbol": "INFY",
-    "ltp": 1151.3,
-    "vwap": 1158.12,
+    "ltp": 1180.6,
+    "vwap": 1167.23,
+    "bias": "BULLISH"
+  },
+  {
+    "symbol": "INDIGO",
+    "ltp": 5646.0,
+    "vwap": 5675.46,
     "bias": "BEARISH"
   },
   {
     "symbol": "JSWENERGY",
-    "ltp": 485.0,
-    "vwap": 487.67,
-    "bias": "BEARISH"
+    "ltp": 502.25,
+    "vwap": 494.65,
+    "bias": "BULLISH"
   },
   {
     "symbol": "JIOFIN",
-    "ltp": 222.6,
-    "vwap": 224.18,
+    "ltp": 224.08,
+    "vwap": 224.75,
     "bias": "BEARISH"
   },
   {
-    "symbol": "JUBLFOOD",
-    "ltp": 422.8,
-    "vwap": 425.26,
+    "symbol": "KALYANKJIL",
+    "ltp": 700.85,
+    "vwap": 694.12,
+    "bias": "BULLISH"
+  },
+  {
+    "symbol": "KARURVYSYA",
+    "ltp": 352.75,
+    "vwap": 355.88,
+    "bias": "BEARISH"
+  },
+  {
+    "symbol": "KAYNES",
+    "ltp": 2728.3,
+    "vwap": 2741.53,
+    "bias": "BEARISH"
+  },
+  {
+    "symbol": "KFINTECH",
+    "ltp": 960.3,
+    "vwap": 960.52,
     "bias": "BEARISH"
   },
   {
     "symbol": "KOTAKBANK",
-    "ltp": 500.0,
-    "vwap": 502.32,
-    "bias": "BEARISH"
+    "ltp": 522.5,
+    "vwap": 519.98,
+    "bias": "BULLISH"
   },
   {
     "symbol": "LTF",
-    "ltp": 276.4,
-    "vwap": 277.74,
+    "ltp": 274.0,
+    "vwap": 275.36,
     "bias": "BEARISH"
   },
   {
     "symbol": "LICHSGFIN",
-    "ltp": 594.65,
-    "vwap": 597.11,
-    "bias": "BEARISH"
+    "ltp": 613.6,
+    "vwap": 610.92,
+    "bias": "BULLISH"
   },
   {
     "symbol": "LT",
-    "ltp": 4108.5,
-    "vwap": 4121.21,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "LICI",
-    "ltp": 405.4,
-    "vwap": 407.72,
+    "ltp": 4140.7,
+    "vwap": 4158.15,
     "bias": "BEARISH"
   },
   {
     "symbol": "LODHA",
-    "ltp": 1251.8,
-    "vwap": 1267.22,
+    "ltp": 1277.6,
+    "vwap": 1299.45,
     "bias": "BEARISH"
   },
   {
-    "symbol": "M&M",
-    "ltp": 3450.0,
-    "vwap": 3471.02,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "MANAPPURAM",
-    "ltp": 278.4,
-    "vwap": 276.79,
+    "symbol": "LUPIN",
+    "ltp": 2160.9,
+    "vwap": 2145.14,
     "bias": "BULLISH"
   },
   {
-    "symbol": "MARICO",
-    "ltp": 922.3,
-    "vwap": 927.52,
+    "symbol": "M&M",
+    "ltp": 3377.9,
+    "vwap": 3399.85,
     "bias": "BEARISH"
   },
   {
     "symbol": "MARUTI",
-    "ltp": 13765.0,
-    "vwap": 13868.03,
+    "ltp": 13747.0,
+    "vwap": 13765.94,
     "bias": "BEARISH"
   },
   {
     "symbol": "MFSL",
-    "ltp": 1425.0,
-    "vwap": 1430.16,
+    "ltp": 1417.4,
+    "vwap": 1427.66,
     "bias": "BEARISH"
   },
   {
     "symbol": "MAXHEALTH",
-    "ltp": 1071.3,
-    "vwap": 1076.13,
+    "ltp": 1041.9,
+    "vwap": 1043.4,
     "bias": "BEARISH"
   },
   {
-    "symbol": "MOTILALOFS",
-    "ltp": 1222.15,
-    "vwap": 1236.75,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "MPHASIS",
-    "ltp": 2441.2,
-    "vwap": 2459.91,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "MUTHOOTFIN",
-    "ltp": 2609.5,
-    "vwap": 2612.53,
+    "symbol": "MCX",
+    "ltp": 3984.6,
+    "vwap": 4024.49,
     "bias": "BEARISH"
   },
   {
     "symbol": "NHPC",
-    "ltp": 75.65,
-    "vwap": 76.16,
-    "bias": "BEARISH"
+    "ltp": 79.5,
+    "vwap": 78.89,
+    "bias": "BULLISH"
   },
   {
-    "symbol": "NTPC",
-    "ltp": 319.75,
-    "vwap": 320.75,
+    "symbol": "NMDC",
+    "ltp": 68.47,
+    "vwap": 68.65,
     "bias": "BEARISH"
   },
   {
     "symbol": "NAVINFLUOR",
-    "ltp": 10456.5,
-    "vwap": 10446.14,
+    "ltp": 10641.0,
+    "vwap": 10590.61,
     "bias": "BULLISH"
   },
   {
-    "symbol": "OBEROIRLTY",
-    "ltp": 1889.2,
-    "vwap": 1928.75,
+    "symbol": "NESTLEIND",
+    "ltp": 1308.1,
+    "vwap": 1313.09,
     "bias": "BEARISH"
   },
   {
-    "symbol": "ONGC",
-    "ltp": 224.31,
-    "vwap": 223.75,
-    "bias": "BULLISH"
+    "symbol": "NAM-INDIA",
+    "ltp": 982.6,
+    "vwap": 993.84,
+    "bias": "BEARISH"
   },
   {
     "symbol": "OIL",
-    "ltp": 433.45,
-    "vwap": 431.03,
+    "ltp": 443.1,
+    "vwap": 442.41,
     "bias": "BULLISH"
   },
   {
-    "symbol": "PAYTM",
-    "ltp": 1741.9,
-    "vwap": 1773.82,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "OFSS",
-    "ltp": 9250.0,
-    "vwap": 9309.72,
-    "bias": "BEARISH"
+    "symbol": "POLICYBZR",
+    "ltp": 1177.0,
+    "vwap": 1175.79,
+    "bias": "BULLISH"
   },
   {
     "symbol": "PGEL",
-    "ltp": 571.0,
-    "vwap": 570.39,
+    "ltp": 574.55,
+    "vwap": 574.16,
     "bias": "BULLISH"
   },
   {
-    "symbol": "PNBHOUSING",
-    "ltp": 1162.0,
-    "vwap": 1177.37,
-    "bias": "BEARISH"
+    "symbol": "PIIND",
+    "ltp": 1679.5,
+    "vwap": 1667.08,
+    "bias": "BULLISH"
   },
   {
-    "symbol": "PATANJALI",
-    "ltp": 400.35,
-    "vwap": 401.95,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "PERSISTENT",
-    "ltp": 6320.0,
-    "vwap": 6254.74,
+    "symbol": "PAGEIND",
+    "ltp": 31780.0,
+    "vwap": 31513.71,
     "bias": "BULLISH"
   },
   {
     "symbol": "PETRONET",
-    "ltp": 322.35,
-    "vwap": 325.2,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "POLYCAB",
-    "ltp": 7429.0,
-    "vwap": 7483.02,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "PFC",
-    "ltp": 327.8,
-    "vwap": 328.69,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "PREMIERENE",
-    "ltp": 811.5,
-    "vwap": 804.14,
+    "ltp": 334.0,
+    "vwap": 332.42,
     "bias": "BULLISH"
   },
   {
+    "symbol": "PIDILITIND",
+    "ltp": 1601.9,
+    "vwap": 1592.56,
+    "bias": "BULLISH"
+  },
+  {
+    "symbol": "POLYCAB",
+    "ltp": 7586.0,
+    "vwap": 7590.34,
+    "bias": "BEARISH"
+  },
+  {
     "symbol": "PRESTIGE",
-    "ltp": 1796.7,
-    "vwap": 1806.48,
+    "ltp": 1801.7,
+    "vwap": 1816.56,
     "bias": "BEARISH"
   },
   {
     "symbol": "RECLTD",
-    "ltp": 295.05,
-    "vwap": 296.37,
+    "ltp": 302.45,
+    "vwap": 301.37,
+    "bias": "BULLISH"
+  },
+  {
+    "symbol": "RELIANCE",
+    "ltp": 1370.5,
+    "vwap": 1374.13,
     "bias": "BEARISH"
   },
   {
-    "symbol": "RADICO",
-    "ltp": 4646.6,
-    "vwap": 4656.94,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "SBICARD",
-    "ltp": 565.8,
-    "vwap": 574.14,
+    "symbol": "SAGILITY",
+    "ltp": 44.79,
+    "vwap": 45.23,
     "bias": "BEARISH"
   },
   {
     "symbol": "SBILIFE",
-    "ltp": 1856.0,
-    "vwap": 1849.85,
-    "bias": "BULLISH"
+    "ltp": 1884.0,
+    "vwap": 1891.35,
+    "bias": "BEARISH"
   },
   {
     "symbol": "SHREECEM",
-    "ltp": 25160.0,
-    "vwap": 25257.16,
+    "ltp": 25505.0,
+    "vwap": 25639.95,
     "bias": "BEARISH"
   },
   {
     "symbol": "SRF",
-    "ltp": 2559.5,
-    "vwap": 2553.93,
-    "bias": "BULLISH"
+    "ltp": 2578.1,
+    "vwap": 2578.39,
+    "bias": "BEARISH"
   },
   {
     "symbol": "MOTHERSON",
-    "ltp": 161.5,
-    "vwap": 162.17,
+    "ltp": 167.05,
+    "vwap": 167.94,
     "bias": "BEARISH"
   },
   {
     "symbol": "SHRIRAMFIN",
-    "ltp": 923.5,
-    "vwap": 930.78,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "SIEMENS",
-    "ltp": 3595.0,
-    "vwap": 3596.22,
+    "ltp": 922.0,
+    "vwap": 923.74,
     "bias": "BEARISH"
   },
   {
     "symbol": "SOLARINDS",
-    "ltp": 19450.0,
-    "vwap": 19256.57,
+    "ltp": 20305.0,
+    "vwap": 20155.79,
     "bias": "BULLISH"
   },
   {
     "symbol": "SONACOMS",
-    "ltp": 879.0,
-    "vwap": 889.18,
-    "bias": "BEARISH"
+    "ltp": 935.6,
+    "vwap": 933.4,
+    "bias": "BULLISH"
   },
   {
     "symbol": "SBIN",
-    "ltp": 1123.9,
-    "vwap": 1131.34,
+    "ltp": 1137.3,
+    "vwap": 1140.57,
+    "bias": "BEARISH"
+  },
+  {
+    "symbol": "SAIL",
+    "ltp": 162.03,
+    "vwap": 162.79,
     "bias": "BEARISH"
   },
   {
     "symbol": "SUNPHARMA",
-    "ltp": 1899.9,
-    "vwap": 1904.39,
+    "ltp": 1916.2,
+    "vwap": 1918.4,
     "bias": "BEARISH"
   },
   {
     "symbol": "SUPREMEIND",
-    "ltp": 3200.0,
-    "vwap": 3187.9,
-    "bias": "BULLISH"
+    "ltp": 3302.1,
+    "vwap": 3315.47,
+    "bias": "BEARISH"
   },
   {
     "symbol": "SWIGGY",
-    "ltp": 180.0,
-    "vwap": 182.28,
-    "bias": "BEARISH"
+    "ltp": 194.09,
+    "vwap": 189.83,
+    "bias": "BULLISH"
+  },
+  {
+    "symbol": "SYRMA",
+    "ltp": 1619.6,
+    "vwap": 1605.62,
+    "bias": "BULLISH"
+  },
+  {
+    "symbol": "TATACONSUM",
+    "ltp": 1134.0,
+    "vwap": 1128.29,
+    "bias": "BULLISH"
   },
   {
     "symbol": "TVSMOTOR",
-    "ltp": 4526.5,
-    "vwap": 4552.49,
+    "ltp": 4384.6,
+    "vwap": 4432.77,
     "bias": "BEARISH"
   },
   {
-    "symbol": "TMPV",
-    "ltp": 258.0,
-    "vwap": 259.87,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "TATAPOWER",
-    "ltp": 320.05,
-    "vwap": 321.23,
-    "bias": "BEARISH"
+    "symbol": "TCS",
+    "ltp": 2619.8,
+    "vwap": 2588.15,
+    "bias": "BULLISH"
   },
   {
     "symbol": "TATASTEEL",
-    "ltp": 163.94,
-    "vwap": 165.1,
+    "ltp": 164.22,
+    "vwap": 164.39,
     "bias": "BEARISH"
   },
   {
-    "symbol": "TECHM",
-    "ltp": 1813.9,
-    "vwap": 1840.26,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "INDHOTEL",
-    "ltp": 884.8,
-    "vwap": 887.85,
+    "symbol": "FEDERALBNK",
+    "ltp": 361.7,
+    "vwap": 365.12,
     "bias": "BEARISH"
   },
   {
     "symbol": "PHOENIXLTD",
-    "ltp": 2229.7,
-    "vwap": 2253.07,
+    "ltp": 2255.0,
+    "vwap": 2308.34,
     "bias": "BEARISH"
   },
   {
-    "symbol": "TITAN",
-    "ltp": 4675.3,
-    "vwap": 4717.34,
+    "symbol": "TORNTPHARM",
+    "ltp": 5036.0,
+    "vwap": 5036.82,
     "bias": "BEARISH"
   },
   {
     "symbol": "TIINDIA",
-    "ltp": 2243.2,
-    "vwap": 2234.2,
-    "bias": "BULLISH"
+    "ltp": 2293.1,
+    "vwap": 2300.24,
+    "bias": "BEARISH"
   },
   {
     "symbol": "UNOMINDA",
-    "ltp": 1354.0,
-    "vwap": 1371.88,
+    "ltp": 1376.0,
+    "vwap": 1380.54,
     "bias": "BEARISH"
+  },
+  {
+    "symbol": "UPL",
+    "ltp": 570.7,
+    "vwap": 565.47,
+    "bias": "BULLISH"
   },
   {
     "symbol": "ULTRACEMCO",
-    "ltp": 12578.0,
-    "vwap": 12623.15,
+    "ltp": 12650.0,
+    "vwap": 12685.25,
     "bias": "BEARISH"
   },
   {
-    "symbol": "UNITDSPR",
-    "ltp": 1476.2,
-    "vwap": 1484.99,
-    "bias": "BEARISH"
-  },
-  {
-    "symbol": "IDEA",
-    "ltp": 11.55,
-    "vwap": 11.6,
-    "bias": "BEARISH"
+    "symbol": "UNIONBANK",
+    "ltp": 216.15,
+    "vwap": 215.73,
+    "bias": "BULLISH"
   },
   {
     "symbol": "WAAREEENER",
-    "ltp": 2377.0,
-    "vwap": 2391.02,
+    "ltp": 2400.0,
+    "vwap": 2411.73,
     "bias": "BEARISH"
   },
   {
     "symbol": "WIPRO",
-    "ltp": 192.1,
-    "vwap": 192.81,
-    "bias": "BEARISH"
+    "ltp": 196.22,
+    "vwap": 193.91,
+    "bias": "BULLISH"
   },
   {
-    "symbol": "ZYDUSLIFE",
-    "ltp": 1156.9,
-    "vwap": 1169.21,
+    "symbol": "YESBANK",
+    "ltp": 17.78,
+    "vwap": 17.87,
     "bias": "BEARISH"
   }
 ]
