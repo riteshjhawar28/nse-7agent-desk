@@ -1,6 +1,9 @@
 import os, sys, requests
-from dotenv import load_dotenv
-load_dotenv()
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
 
 def send_telegram(text: str):
     token = os.getenv("TELEGRAM_BOT_TOKEN")
