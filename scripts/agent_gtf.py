@@ -851,6 +851,11 @@ def analyze_single_symbol(symbol: str, sector_cache: dict, force: bool = False) 
     return results
 
 
+try:
+    from scripts.gtf_chart_helper import send_gtf_chart_alert
+except ImportError:
+    from gtf_chart_helper import send_gtf_chart_alert
+
 def send_telegram(text: str):
     if not TELEGRAM_BOT_TOKEN or not TELEGRAM_CHAT_ID:
         print(text)
@@ -911,7 +916,7 @@ def run_gtf_scan(target_symbol: str = None):
             break
         spread_txt = fetch_nse_option_spread(item["symbol"], item["side"], item["cmp"])
         msg = format_alert(item, spread_txt)
-        send_telegram(msg)
+        send_gtf_chart_alert(msg, symbol=item.get("symbol", ""), prices=item.get("closes") or item.get("prices"), entry=item.get("entry"), sl=item.get("sl"), target=item.get("target"))
         dedup_key = f"{item['symbol']}_{item['side']}_{item['entry']}"
         state["sent_keys"].append(dedup_key)
         state["count"] += 1
@@ -929,3 +934,4 @@ if __name__ == "__main__":
     out = run_gtf_scan(arg)
     if out:
         print(out)
+
