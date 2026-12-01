@@ -93,7 +93,13 @@ def main():
     last_cycle = 0.0
     while True:
         hhmm = datetime.now().strftime("%H:%M")
-        check_telegram_commands()`r`n        paused, reason = is_desk_paused()`r`n        if paused:`r`n            print(f"[{hhmm}] {reason}...", flush=True)`r`n            time.sleep(20)`r`n            continue`r`n        if "09:15" <= hhmm <= "15:30":
+        check_telegram_commands()
+        paused, reason = is_desk_paused()
+        if paused:
+            print(f"[{hhmm}] {reason}...", flush=True)
+            time.sleep(20)
+            continue
+        if "09:15" <= hhmm <= "15:30":
             try:
                 check_once()
             except Exception as e:
