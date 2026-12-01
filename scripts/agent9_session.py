@@ -12,7 +12,7 @@ def state_snapshot():
     return {f: os.path.getmtime(os.path.join("state", f)) for f in os.listdir("state")}
 
 def main():
-    requests.get(f"{TG_API}/deleteWebhook", params={"drop_pending_updates": "false"}, timeout=15)
+    # Webhook preserved for Cloudflare Worker
     print("Agent-9 AWAKE: Listening for 5 minutes...", flush=True)
 
     start_time = time.time()
