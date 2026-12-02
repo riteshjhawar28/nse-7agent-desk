@@ -15,8 +15,8 @@ try:
 except ImportError:
     HAS_CFFI = False
 
-TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
-TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "").strip()
+TELEGRAM_BOT_TOKEN = (os.getenv("GTF_TELEGRAM_BOT_TOKEN") or os.getenv("TELEGRAM_BOT_TOKEN") or os.getenv("ASSISTANT_BOT_TOKEN") or "").strip().strip()
+TELEGRAM_CHAT_ID = (os.getenv("GTF_TELEGRAM_CHAT_ID") or os.getenv("TELEGRAM_CHAT_ID") or "731410702").strip().strip()
 
 MIN_GTF_SCORE = float(os.getenv("MIN_GTF_SCORE", "7.0"))
 MAX_DAILY_ALERTS = int(os.getenv("MAX_DAILY_ALERTS", "5"))
@@ -933,6 +933,10 @@ def run_gtf_scan(target_symbol: str = None):
         sent_now += 1
         time.sleep(0.5)
 
+    if target_sym and sent_now == 0:
+
+        send_telegram(f"Agent-GTF ({target_sym}): No active Demand/Supply setup met score >= 6.0 right now.")
+
     save_state(state)
     print(f"[GTF] Scan complete. Candidates: {len(candidates)} | Sent: {sent_now}")
     return f"GTF Scan complete. Sent {sent_now} alerts."
@@ -944,5 +948,7 @@ if __name__ == "__main__":
     out = run_gtf_scan(arg)
     if out:
         print(out)
+
+
 
 
