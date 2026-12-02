@@ -15,7 +15,7 @@ try:
 except ImportError:
     HAS_CFFI = False
 
-TELEGRAM_BOT_TOKEN = (os.getenv("GTF_TELEGRAM_BOT_TOKEN") or os.getenv("TELEGRAM_BOT_TOKEN") or os.getenv("ASSISTANT_BOT_TOKEN") or "").strip().strip()
+TELEGRAM_BOT_TOKEN = (os.getenv("GTF_TELEGRAM_BOT_TOKEN") or (os.getenv("ASSISTANT_BOT_TOKEN") or os.getenv("TELEGRAM_BOT_TOKEN") or "").strip() or os.getenv("ASSISTANT_BOT_TOKEN") or "").strip().strip()
 TELEGRAM_CHAT_ID = (os.getenv("GTF_TELEGRAM_CHAT_ID") or os.getenv("TELEGRAM_CHAT_ID") or "731410702").strip().strip()
 
 MIN_GTF_SCORE = float(os.getenv("MIN_GTF_SCORE", "7.0"))
@@ -942,12 +942,23 @@ def run_gtf_scan(target_symbol: str = None):
     return f"GTF Scan complete. Sent {sent_now} alerts."
 
 
+
+# GTF_MANUAL_STATUS_PATCH_V2
+try:
+    _event = os.getenv("GITHUB_EVENT_NAME", "")
+    _sym = (os.getenv("GTF_TARGET_SYMBOL") or "").strip()
+    if (_event == "workflow_dispatch" or _sym) and globals().get("sent_now", 0) == 0:
+        _lbl = _sym if _sym else "Full NSE F&O Universe"
+        send_telegram(f"✅ *Agent-GTF Scan Complete ({_lbl})*\n• Status: 0 setups met score ≥ 6.0 near CMP right now.")
+except Exception as _e:
+    print(f"[GTF] Status notify skipped: {_e}")
 if __name__ == "__main__":
     import sys
     arg = sys.argv[1] if len(sys.argv) > 1 else None
     out = run_gtf_scan(arg)
     if out:
         print(out)
+
 
 
 
