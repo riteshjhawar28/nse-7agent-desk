@@ -1,18 +1,23 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-01 09:22 IST",
-  "new_deals": [],
-  "new_footprints": [
+  "timestamp": "2026-12-02 05:52 IST",
+  "new_deals": [
     {
-      "key": "TCS_2026-12-01 14:45",
-      "symbol": "TCS",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 2624.1,
-      "chg_pct": 0.47,
-      "vol_x": 2.62,
-      "turnover_cr": 45.81
+      "symbol": "PAYTM",
+      "side": "BUY",
+      "val_cr": 2233.1,
+      "px": 1761.6,
+      "client": "Institutional Block"
+    },
+    {
+      "symbol": "MEESHO",
+      "side": "BUY",
+      "val_cr": 1881.6,
+      "px": 256.0,
+      "client": "Institutional Block"
     }
   ],
+  "new_footprints": [],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
