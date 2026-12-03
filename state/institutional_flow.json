@@ -1,8 +1,81 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-03 06:59 IST",
+  "timestamp": "2026-12-03 09:46 IST",
   "new_deals": [],
-  "new_footprints": [],
+  "new_footprints": [
+    {
+      "key": "TITAN_2026-12-03 15:00",
+      "symbol": "TITAN",
+      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
+      "ltp": 4638.5,
+      "chg_pct": 0.98,
+      "vol_x": 5.23,
+      "turnover_cr": 103.57
+    },
+    {
+      "key": "FEDERALBNK_2026-12-03 15:00",
+      "symbol": "FEDERALBNK",
+      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
+      "ltp": 348.9,
+      "chg_pct": 1.53,
+      "vol_x": 7.49,
+      "turnover_cr": 98.75
+    },
+    {
+      "key": "APLAPOLLO_2026-12-03 15:00",
+      "symbol": "APLAPOLLO",
+      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
+      "ltp": 1579.9,
+      "chg_pct": -0.54,
+      "vol_x": 5.63,
+      "turnover_cr": 96.48
+    },
+    {
+      "key": "INDHOTEL_2026-12-03 15:00",
+      "symbol": "INDHOTEL",
+      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
+      "ltp": 900.7,
+      "chg_pct": 0.7,
+      "vol_x": 5.53,
+      "turnover_cr": 64.88
+    },
+    {
+      "key": "MAXHEALTH_2026-12-03 15:00",
+      "symbol": "MAXHEALTH",
+      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
+      "ltp": 1106.0,
+      "chg_pct": 0.61,
+      "vol_x": 4.95,
+      "turnover_cr": 61.38
+    },
+    {
+      "key": "ADANIPOWER_2026-12-03 15:00",
+      "symbol": "ADANIPOWER",
+      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
+      "ltp": 198.7,
+      "chg_pct": 1.19,
+      "vol_x": 5.18,
+      "turnover_cr": 39.24
+    },
+    {
+      "key": "DELHIVERY_2026-12-03 15:00",
+      "symbol": "DELHIVERY",
+      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
+      "ltp": 458.7,
+      "chg_pct": 0.66,
+      "vol_x": 15.21,
+      "turnover_cr": 17.6
+    },
+    {
+      "key": "BANKINDIA_2026-12-03 15:00",
+      "symbol": "BANKINDIA",
+      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
+      "ltp": 160.98,
+      "chg_pct": 0.5,
+      "vol_x": 2.53,
+      "turnover_cr": 13.51
+    }
+  ],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
