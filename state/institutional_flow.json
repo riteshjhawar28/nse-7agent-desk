@@ -1,22 +1,7 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-03 06:00 IST",
-  "new_deals": [
-    {
-      "symbol": "IKS",
-      "side": "BUY",
-      "val_cr": 113.96,
-      "px": 1628.0,
-      "client": "Institutional Block"
-    },
-    {
-      "symbol": "HATSUN",
-      "side": "BUY",
-      "val_cr": 27.64,
-      "px": 1110.0,
-      "client": "Institutional Block"
-    }
-  ],
+  "timestamp": "2026-12-03 06:59 IST",
+  "new_deals": [],
   "new_footprints": [],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
