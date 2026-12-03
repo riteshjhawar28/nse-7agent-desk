@@ -1,53 +1,23 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-02 09:16 IST",
+  "timestamp": "2026-12-03 06:00 IST",
   "new_deals": [
     {
-      "symbol": "BLACKBUCK",
+      "symbol": "IKS",
       "side": "BUY",
-      "val_cr": 51.5,
-      "px": 515.0,
+      "val_cr": 113.96,
+      "px": 1628.0,
+      "client": "Institutional Block"
+    },
+    {
+      "symbol": "HATSUN",
+      "side": "BUY",
+      "val_cr": 27.64,
+      "px": 1110.0,
       "client": "Institutional Block"
     }
   ],
-  "new_footprints": [
-    {
-      "key": "AXISBANK_2026-12-02 14:30",
-      "symbol": "AXISBANK",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 1410.5,
-      "chg_pct": 0.92,
-      "vol_x": 8.39,
-      "turnover_cr": 148.14
-    },
-    {
-      "key": "LTF_2026-12-02 14:30",
-      "symbol": "LTF",
-      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
-      "ltp": 271.15,
-      "chg_pct": -0.51,
-      "vol_x": 3.27,
-      "turnover_cr": 12.82
-    },
-    {
-      "key": "NAUKRI_2026-12-02 14:30",
-      "symbol": "NAUKRI",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 1182.4,
-      "chg_pct": 0.6,
-      "vol_x": 3.59,
-      "turnover_cr": 12.03
-    },
-    {
-      "key": "UJJIVANSFB_2026-12-02 14:30",
-      "symbol": "UJJIVANSFB",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 57.23,
-      "chg_pct": 1.1,
-      "vol_x": 5.33,
-      "turnover_cr": 11.3
-    }
-  ],
+  "new_footprints": [],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
