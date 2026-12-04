@@ -1,54 +1,8 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-04 04:56 IST",
+  "timestamp": "2026-12-04 05:39 IST",
   "new_deals": [],
-  "new_footprints": [
-    {
-      "key": "LICHSGFIN_2026-12-04 10:15",
-      "symbol": "LICHSGFIN",
-      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
-      "ltp": 609.05,
-      "chg_pct": -1.24,
-      "vol_x": 6.12,
-      "turnover_cr": 61.71
-    },
-    {
-      "key": "RBLBANK_2026-12-04 10:15",
-      "symbol": "RBLBANK",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 399.0,
-      "chg_pct": 0.88,
-      "vol_x": 5.31,
-      "turnover_cr": 38.39
-    },
-    {
-      "key": "DATAPATTNS_2026-12-04 10:15",
-      "symbol": "DATAPATTNS",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 4468.2,
-      "chg_pct": 0.54,
-      "vol_x": 3.21,
-      "turnover_cr": 22.63
-    },
-    {
-      "key": "JIOFIN_2026-12-04 10:15",
-      "symbol": "JIOFIN",
-      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
-      "ltp": 217.18,
-      "chg_pct": -0.51,
-      "vol_x": 3.09,
-      "turnover_cr": 18.76
-    },
-    {
-      "key": "BDL_2026-12-04 10:15",
-      "symbol": "BDL",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 1139.0,
-      "chg_pct": 0.73,
-      "vol_x": 3.61,
-      "turnover_cr": 14.78
-    }
-  ],
+  "new_footprints": [],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
