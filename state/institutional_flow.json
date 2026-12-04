@@ -1,8 +1,18 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-04 05:39 IST",
+  "timestamp": "2026-12-04 06:43 IST",
   "new_deals": [],
-  "new_footprints": [],
+  "new_footprints": [
+    {
+      "key": "ICICIGI_2026-12-04 12:00",
+      "symbol": "ICICIGI",
+      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
+      "ltp": 1698.2,
+      "chg_pct": 0.53,
+      "vol_x": 4.26,
+      "turnover_cr": 12.35
+    }
+  ],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
