@@ -1,8 +1,36 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-04 09:38 IST",
+  "timestamp": "2026-12-07 04:55 IST",
   "new_deals": [],
-  "new_footprints": [],
+  "new_footprints": [
+    {
+      "key": "TATAELXSI_2026-12-07 10:15",
+      "symbol": "TATAELXSI",
+      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
+      "ltp": 4102.4,
+      "chg_pct": -0.58,
+      "vol_x": 2.72,
+      "turnover_cr": 75.55
+    },
+    {
+      "key": "BOSCHLTD_2026-12-07 10:15",
+      "symbol": "BOSCHLTD",
+      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
+      "ltp": 55600.0,
+      "chg_pct": 1.12,
+      "vol_x": 4.55,
+      "turnover_cr": 42.72
+    },
+    {
+      "key": "DRREDDY_2026-12-07 10:15",
+      "symbol": "DRREDDY",
+      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
+      "ltp": 1436.0,
+      "chg_pct": 0.91,
+      "vol_x": 3.05,
+      "turnover_cr": 42.12
+    }
+  ],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
