@@ -1,8 +1,26 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-07 08:50 IST",
-  "new_deals": [],
-  "new_footprints": [],
+  "timestamp": "2026-12-08 04:48 IST",
+  "new_deals": [
+    {
+      "symbol": "SHILPAMED",
+      "side": "BUY",
+      "val_cr": 258.48,
+      "px": 896.0,
+      "client": "Institutional Block"
+    }
+  ],
+  "new_footprints": [
+    {
+      "key": "CROMPTON_2026-12-08 10:15",
+      "symbol": "CROMPTON",
+      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
+      "ltp": 200.76,
+      "chg_pct": -0.87,
+      "vol_x": 8.58,
+      "turnover_cr": 72.57
+    }
+  ],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
