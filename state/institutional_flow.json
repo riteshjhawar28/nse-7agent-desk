@@ -1,15 +1,7 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-09 05:11 IST",
-  "new_deals": [
-    {
-      "symbol": "PAYTM",
-      "side": "BUY",
-      "val_cr": 1999.71,
-      "px": 1709.15,
-      "client": "Institutional Block"
-    }
-  ],
+  "timestamp": "2026-12-09 06:09 IST",
+  "new_deals": [],
   "new_footprints": [],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
