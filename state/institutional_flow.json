@@ -1,18 +1,16 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-08 09:12 IST",
-  "new_deals": [],
-  "new_footprints": [
+  "timestamp": "2026-12-09 05:11 IST",
+  "new_deals": [
     {
-      "key": "NATIONALUM_2026-12-08 14:30",
-      "symbol": "NATIONALUM",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 310.6,
-      "chg_pct": 0.71,
-      "vol_x": 2.5,
-      "turnover_cr": 12.35
+      "symbol": "PAYTM",
+      "side": "BUY",
+      "val_cr": 1999.71,
+      "px": 1709.15,
+      "client": "Institutional Block"
     }
   ],
+  "new_footprints": [],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
