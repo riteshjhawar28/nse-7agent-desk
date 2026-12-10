@@ -1,35 +1,23 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-09 09:59 IST",
+  "timestamp": "2026-12-10 05:27 IST",
   "new_deals": [
     {
-      "symbol": "BLACKBUCK",
+      "symbol": "MPHASIS",
       "side": "BUY",
-      "val_cr": 136.35,
-      "px": 505.0,
+      "val_cr": 5544.64,
+      "px": 2450.1,
+      "client": "Institutional Block"
+    },
+    {
+      "symbol": "MEESHO",
+      "side": "BUY",
+      "val_cr": 1865.57,
+      "px": 266.51,
       "client": "Institutional Block"
     }
   ],
-  "new_footprints": [
-    {
-      "key": "IDFCFIRSTB_2026-12-09 15:15",
-      "symbol": "IDFCFIRSTB",
-      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
-      "ltp": 83.02,
-      "chg_pct": -0.48,
-      "vol_x": 7.29,
-      "turnover_cr": 23.08
-    },
-    {
-      "key": "GLENMARK_2026-12-09 15:15",
-      "symbol": "GLENMARK",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 3055.0,
-      "chg_pct": 0.96,
-      "vol_x": 2.86,
-      "turnover_cr": 17.41
-    }
-  ],
+  "new_footprints": [],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
