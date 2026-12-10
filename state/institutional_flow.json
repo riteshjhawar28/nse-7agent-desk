@@ -1,22 +1,7 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-10 05:27 IST",
-  "new_deals": [
-    {
-      "symbol": "MPHASIS",
-      "side": "BUY",
-      "val_cr": 5544.64,
-      "px": 2450.1,
-      "client": "Institutional Block"
-    },
-    {
-      "symbol": "MEESHO",
-      "side": "BUY",
-      "val_cr": 1865.57,
-      "px": 266.51,
-      "client": "Institutional Block"
-    }
-  ],
+  "timestamp": "2026-12-10 06:17 IST",
+  "new_deals": [],
   "new_footprints": [],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
