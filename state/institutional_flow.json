@@ -1,8 +1,18 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-10 06:17 IST",
+  "timestamp": "2026-12-10 08:38 IST",
   "new_deals": [],
-  "new_footprints": [],
+  "new_footprints": [
+    {
+      "key": "LTF_2026-12-10 14:00",
+      "symbol": "LTF",
+      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
+      "ltp": 261.85,
+      "chg_pct": -1.15,
+      "vol_x": 6.53,
+      "turnover_cr": 13.92
+    }
+  ],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
