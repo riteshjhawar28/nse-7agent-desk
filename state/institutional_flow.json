@@ -1,16 +1,24 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-10 08:38 IST",
-  "new_deals": [],
+  "timestamp": "2026-12-11 05:20 IST",
+  "new_deals": [
+    {
+      "symbol": "SHADOWFAX",
+      "side": "BUY",
+      "val_cr": 65.5,
+      "px": 300.4,
+      "client": "Institutional Block"
+    }
+  ],
   "new_footprints": [
     {
-      "key": "LTF_2026-12-10 14:00",
-      "symbol": "LTF",
-      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
-      "ltp": 261.85,
-      "chg_pct": -1.15,
-      "vol_x": 6.53,
-      "turnover_cr": 13.92
+      "key": "GMRAIRPORT_2026-12-11 10:45",
+      "symbol": "GMRAIRPORT",
+      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
+      "ltp": 95.86,
+      "chg_pct": 0.5,
+      "vol_x": 8.45,
+      "turnover_cr": 34.0
     }
   ],
   "nifty_pcr": "Closed/NA",
