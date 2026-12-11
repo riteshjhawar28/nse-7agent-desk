@@ -1,26 +1,8 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-11 05:20 IST",
-  "new_deals": [
-    {
-      "symbol": "SHADOWFAX",
-      "side": "BUY",
-      "val_cr": 65.5,
-      "px": 300.4,
-      "client": "Institutional Block"
-    }
-  ],
-  "new_footprints": [
-    {
-      "key": "GMRAIRPORT_2026-12-11 10:45",
-      "symbol": "GMRAIRPORT",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 95.86,
-      "chg_pct": 0.5,
-      "vol_x": 8.45,
-      "turnover_cr": 34.0
-    }
-  ],
+  "timestamp": "2026-12-11 06:10 IST",
+  "new_deals": [],
+  "new_footprints": [],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
