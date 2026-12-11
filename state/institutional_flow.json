@@ -1,8 +1,18 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-11 06:10 IST",
+  "timestamp": "2026-12-11 08:07 IST",
   "new_deals": [],
-  "new_footprints": [],
+  "new_footprints": [
+    {
+      "key": "MOTILALOFS_2026-12-11 13:30",
+      "symbol": "MOTILALOFS",
+      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
+      "ltp": 1296.9,
+      "chg_pct": 0.46,
+      "vol_x": 3.15,
+      "turnover_cr": 16.89
+    }
+  ],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
