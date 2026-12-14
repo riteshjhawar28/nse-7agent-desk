@@ -1,15 +1,7 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-14 05:31 IST",
-  "new_deals": [
-    {
-      "symbol": "POONAWALLA",
-      "side": "BUY",
-      "val_cr": 252.5,
-      "px": 505.0,
-      "client": "Institutional Block"
-    }
-  ],
+  "timestamp": "2026-12-14 06:34 IST",
+  "new_deals": [],
   "new_footprints": [],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
