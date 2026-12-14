@@ -1,36 +1,16 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-11 09:57 IST",
-  "new_deals": [],
-  "new_footprints": [
+  "timestamp": "2026-12-14 05:31 IST",
+  "new_deals": [
     {
-      "key": "BANKBARODA_2026-12-11 15:15",
-      "symbol": "BANKBARODA",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 299.8,
-      "chg_pct": 0.84,
-      "vol_x": 3.2,
-      "turnover_cr": 30.24
-    },
-    {
-      "key": "MARICO_2026-12-11 15:15",
-      "symbol": "MARICO",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 950.35,
-      "chg_pct": 0.59,
-      "vol_x": 4.64,
-      "turnover_cr": 25.96
-    },
-    {
-      "key": "INDIANB_2026-12-11 15:15",
-      "symbol": "INDIANB",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 927.65,
-      "chg_pct": 0.45,
-      "vol_x": 5.34,
-      "turnover_cr": 14.82
+      "symbol": "POONAWALLA",
+      "side": "BUY",
+      "val_cr": 252.5,
+      "px": 505.0,
+      "client": "Institutional Block"
     }
   ],
+  "new_footprints": [],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
