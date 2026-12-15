@@ -1,8 +1,27 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-15 05:22 IST",
+  "timestamp": "2026-12-15 06:15 IST",
   "new_deals": [],
-  "new_footprints": [],
+  "new_footprints": [
+    {
+      "key": "BHARATFORG_2026-12-15 11:30",
+      "symbol": "BHARATFORG",
+      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
+      "ltp": 1954.7,
+      "chg_pct": 0.9,
+      "vol_x": 3.12,
+      "turnover_cr": 21.79
+    },
+    {
+      "key": "SOLARINDS_2026-12-15 11:30",
+      "symbol": "SOLARINDS",
+      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
+      "ltp": 20065.0,
+      "chg_pct": 0.78,
+      "vol_x": 3.88,
+      "turnover_cr": 17.92
+    }
+  ],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
