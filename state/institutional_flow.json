@@ -1,69 +1,34 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-16 04:28 IST",
-  "new_deals": [
-    {
-      "symbol": "SANSERA",
-      "side": "BUY",
-      "val_cr": 1660.0,
-      "px": 5400.0,
-      "client": "Institutional Block"
-    }
-  ],
+  "timestamp": "2026-12-16 05:12 IST",
+  "new_deals": [],
   "new_footprints": [
     {
-      "key": "TATASTEEL_2026-12-16 09:45",
-      "symbol": "TATASTEEL",
+      "key": "DATAPATTNS_2026-12-16 10:30",
+      "symbol": "DATAPATTNS",
       "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 162.8,
-      "chg_pct": 0.83,
-      "vol_x": 2.78,
-      "turnover_cr": 38.82
+      "ltp": 4980.0,
+      "chg_pct": 1.12,
+      "vol_x": 3.16,
+      "turnover_cr": 153.91
     },
     {
-      "key": "BANKINDIA_2026-12-16 09:45",
-      "symbol": "BANKINDIA",
-      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
-      "ltp": 166.8,
-      "chg_pct": -0.68,
-      "vol_x": 2.83,
-      "turnover_cr": 19.59
-    },
-    {
-      "key": "MAXHEALTH_2026-12-16 09:45",
-      "symbol": "MAXHEALTH",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 1106.8,
-      "chg_pct": 0.64,
-      "vol_x": 2.91,
-      "turnover_cr": 12.33
-    },
-    {
-      "key": "PIIND_2026-12-16 09:45",
-      "symbol": "PIIND",
-      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
-      "ltp": 1329.3,
-      "chg_pct": -0.82,
-      "vol_x": 2.56,
-      "turnover_cr": 11.75
-    },
-    {
-      "key": "CONCOR_2026-12-16 09:45",
+      "key": "CONCOR_2026-12-16 10:30",
       "symbol": "CONCOR",
       "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 408.1,
-      "chg_pct": 0.98,
-      "vol_x": 2.94,
-      "turnover_cr": 11.16
+      "ltp": 406.9,
+      "chg_pct": 0.72,
+      "vol_x": 7.81,
+      "turnover_cr": 44.59
     },
     {
-      "key": "RBLBANK_2026-12-16 09:45",
-      "symbol": "RBLBANK",
-      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
-      "ltp": 408.65,
-      "chg_pct": -0.68,
-      "vol_x": 2.67,
-      "turnover_cr": 10.79
+      "key": "MAXHEALTH_2026-12-16 10:30",
+      "symbol": "MAXHEALTH",
+      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
+      "ltp": 1127.5,
+      "chg_pct": 0.6,
+      "vol_x": 3.53,
+      "turnover_cr": 23.9
     }
   ],
   "nifty_pcr": "Closed/NA",
