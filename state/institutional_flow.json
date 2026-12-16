@@ -1,18 +1,8 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-16 06:50 IST",
+  "timestamp": "2026-12-16 07:47 IST",
   "new_deals": [],
-  "new_footprints": [
-    {
-      "key": "BAJAJFINSV_2026-12-16 12:15",
-      "symbol": "BAJAJFINSV",
-      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
-      "ltp": 1868.5,
-      "chg_pct": -0.54,
-      "vol_x": 3.41,
-      "turnover_cr": 21.51
-    }
-  ],
+  "new_footprints": [],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
