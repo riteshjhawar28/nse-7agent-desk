@@ -1,8 +1,18 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-16 08:41 IST",
+  "timestamp": "2026-12-16 09:38 IST",
   "new_deals": [],
-  "new_footprints": [],
+  "new_footprints": [
+    {
+      "key": "MOTHERSON_2026-12-16 15:00",
+      "symbol": "MOTHERSON",
+      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
+      "ltp": 168.55,
+      "chg_pct": -1.54,
+      "vol_x": 3.26,
+      "turnover_cr": 83.93
+    }
+  ],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
