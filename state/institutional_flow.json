@@ -1,16 +1,16 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-16 05:55 IST",
+  "timestamp": "2026-12-16 06:50 IST",
   "new_deals": [],
   "new_footprints": [
     {
-      "key": "ZYDUSLIFE_2026-12-16 11:15",
-      "symbol": "ZYDUSLIFE",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 1269.2,
-      "chg_pct": 0.53,
-      "vol_x": 5.06,
-      "turnover_cr": 15.51
+      "key": "BAJAJFINSV_2026-12-16 12:15",
+      "symbol": "BAJAJFINSV",
+      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
+      "ltp": 1868.5,
+      "chg_pct": -0.54,
+      "vol_x": 3.41,
+      "turnover_cr": 21.51
     }
   ],
   "nifty_pcr": "Closed/NA",
