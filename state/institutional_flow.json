@@ -1,18 +1,8 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-17 07:57 IST",
+  "timestamp": "2026-12-17 08:50 IST",
   "new_deals": [],
-  "new_footprints": [
-    {
-      "key": "RVNL_2026-12-17 13:15",
-      "symbol": "RVNL",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 186.44,
-      "chg_pct": 0.9,
-      "vol_x": 4.08,
-      "turnover_cr": 22.02
-    }
-  ],
+  "new_footprints": [],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
