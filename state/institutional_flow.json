@@ -1,16 +1,45 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-17 05:16 IST",
-  "new_deals": [
+  "timestamp": "2026-12-17 05:59 IST",
+  "new_deals": [],
+  "new_footprints": [
     {
-      "symbol": "HONASA",
-      "side": "BUY",
-      "val_cr": 1635.96,
-      "px": 512.06,
-      "client": "Institutional Block"
+      "key": "CROMPTON_2026-12-17 11:15",
+      "symbol": "CROMPTON",
+      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
+      "ltp": 207.4,
+      "chg_pct": -1.33,
+      "vol_x": 10.51,
+      "turnover_cr": 138.73
+    },
+    {
+      "key": "GLENMARK_2026-12-17 11:15",
+      "symbol": "GLENMARK",
+      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
+      "ltp": 3243.3,
+      "chg_pct": 0.88,
+      "vol_x": 2.61,
+      "turnover_cr": 60.59
+    },
+    {
+      "key": "ANANDRATHI_2026-12-17 11:15",
+      "symbol": "ANANDRATHI",
+      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
+      "ltp": 2498.9,
+      "chg_pct": 1.08,
+      "vol_x": 11.55,
+      "turnover_cr": 34.54
+    },
+    {
+      "key": "SUPREMEIND_2026-12-17 11:15",
+      "symbol": "SUPREMEIND",
+      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
+      "ltp": 2895.4,
+      "chg_pct": -1.32,
+      "vol_x": 7.73,
+      "turnover_cr": 20.02
     }
   ],
-  "new_footprints": [],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
