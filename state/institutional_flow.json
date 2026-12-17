@@ -1,25 +1,16 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-17 06:57 IST",
+  "timestamp": "2026-12-17 07:57 IST",
   "new_deals": [],
   "new_footprints": [
     {
-      "key": "VBL_2026-12-17 12:15",
-      "symbol": "VBL",
-      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
-      "ltp": 435.2,
-      "chg_pct": -0.53,
-      "vol_x": 4.73,
-      "turnover_cr": 66.34
-    },
-    {
-      "key": "NAM-INDIA_2026-12-17 12:15",
-      "symbol": "NAM-INDIA",
+      "key": "RVNL_2026-12-17 13:15",
+      "symbol": "RVNL",
       "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 1027.2,
-      "chg_pct": 1.0,
-      "vol_x": 4.14,
-      "turnover_cr": 24.73
+      "ltp": 186.44,
+      "chg_pct": 0.9,
+      "vol_x": 4.08,
+      "turnover_cr": 22.02
     }
   ],
   "nifty_pcr": "Closed/NA",
