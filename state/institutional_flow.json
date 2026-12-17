@@ -1,16 +1,61 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-16 09:38 IST",
+  "timestamp": "2026-12-17 04:28 IST",
   "new_deals": [],
   "new_footprints": [
     {
-      "key": "MOTHERSON_2026-12-16 15:00",
-      "symbol": "MOTHERSON",
+      "key": "LTF_2026-12-17 09:45",
+      "symbol": "LTF",
       "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
-      "ltp": 168.55,
-      "chg_pct": -1.54,
-      "vol_x": 3.26,
-      "turnover_cr": 83.93
+      "ltp": 264.65,
+      "chg_pct": -0.51,
+      "vol_x": 16.32,
+      "turnover_cr": 120.91
+    },
+    {
+      "key": "SIEMENS_2026-12-17 09:45",
+      "symbol": "SIEMENS",
+      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
+      "ltp": 4007.0,
+      "chg_pct": 0.62,
+      "vol_x": 6.17,
+      "turnover_cr": 100.96
+    },
+    {
+      "key": "BSE_2026-12-17 09:45",
+      "symbol": "BSE",
+      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
+      "ltp": 3947.0,
+      "chg_pct": -0.47,
+      "vol_x": 2.56,
+      "turnover_cr": 72.94
+    },
+    {
+      "key": "AMBER_2026-12-17 09:45",
+      "symbol": "AMBER",
+      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
+      "ltp": 6404.5,
+      "chg_pct": -0.67,
+      "vol_x": 5.62,
+      "turnover_cr": 19.58
+    },
+    {
+      "key": "KEI_2026-12-17 09:45",
+      "symbol": "KEI",
+      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
+      "ltp": 3758.2,
+      "chg_pct": -0.56,
+      "vol_x": 3.15,
+      "turnover_cr": 15.41
+    },
+    {
+      "key": "CDSL_2026-12-17 09:45",
+      "symbol": "CDSL",
+      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
+      "ltp": 1385.3,
+      "chg_pct": -0.52,
+      "vol_x": 2.82,
+      "turnover_cr": 13.21
     }
   ],
   "nifty_pcr": "Closed/NA",
