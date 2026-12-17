@@ -1,43 +1,25 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-17 05:59 IST",
+  "timestamp": "2026-12-17 06:57 IST",
   "new_deals": [],
   "new_footprints": [
     {
-      "key": "CROMPTON_2026-12-17 11:15",
-      "symbol": "CROMPTON",
+      "key": "VBL_2026-12-17 12:15",
+      "symbol": "VBL",
       "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
-      "ltp": 207.4,
-      "chg_pct": -1.33,
-      "vol_x": 10.51,
-      "turnover_cr": 138.73
+      "ltp": 435.2,
+      "chg_pct": -0.53,
+      "vol_x": 4.73,
+      "turnover_cr": 66.34
     },
     {
-      "key": "GLENMARK_2026-12-17 11:15",
-      "symbol": "GLENMARK",
+      "key": "NAM-INDIA_2026-12-17 12:15",
+      "symbol": "NAM-INDIA",
       "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 3243.3,
-      "chg_pct": 0.88,
-      "vol_x": 2.61,
-      "turnover_cr": 60.59
-    },
-    {
-      "key": "ANANDRATHI_2026-12-17 11:15",
-      "symbol": "ANANDRATHI",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 2498.9,
-      "chg_pct": 1.08,
-      "vol_x": 11.55,
-      "turnover_cr": 34.54
-    },
-    {
-      "key": "SUPREMEIND_2026-12-17 11:15",
-      "symbol": "SUPREMEIND",
-      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
-      "ltp": 2895.4,
-      "chg_pct": -1.32,
-      "vol_x": 7.73,
-      "turnover_cr": 20.02
+      "ltp": 1027.2,
+      "chg_pct": 1.0,
+      "vol_x": 4.14,
+      "turnover_cr": 24.73
     }
   ],
   "nifty_pcr": "Closed/NA",
