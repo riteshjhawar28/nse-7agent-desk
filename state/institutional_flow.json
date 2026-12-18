@@ -1,8 +1,18 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-18 06:56 IST",
+  "timestamp": "2026-12-18 07:58 IST",
   "new_deals": [],
-  "new_footprints": [],
+  "new_footprints": [
+    {
+      "key": "AMBER_2026-12-18 13:15",
+      "symbol": "AMBER",
+      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
+      "ltp": 6503.5,
+      "chg_pct": -0.89,
+      "vol_x": 2.9,
+      "turnover_cr": 16.75
+    }
+  ],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
