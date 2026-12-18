@@ -1,45 +1,8 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-18 05:59 IST",
+  "timestamp": "2026-12-18 06:56 IST",
   "new_deals": [],
-  "new_footprints": [
-    {
-      "key": "INDIGO_2026-12-18 11:15",
-      "symbol": "INDIGO",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 5523.5,
-      "chg_pct": 0.46,
-      "vol_x": 2.55,
-      "turnover_cr": 84.82
-    },
-    {
-      "key": "UNOMINDA_2026-12-18 11:15",
-      "symbol": "UNOMINDA",
-      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
-      "ltp": 1380.6,
-      "chg_pct": -1.03,
-      "vol_x": 4.11,
-      "turnover_cr": 23.61
-    },
-    {
-      "key": "ALKEM_2026-12-18 11:15",
-      "symbol": "ALKEM",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 5405.0,
-      "chg_pct": 1.27,
-      "vol_x": 6.01,
-      "turnover_cr": 23.17
-    },
-    {
-      "key": "ICICIGI_2026-12-18 11:15",
-      "symbol": "ICICIGI",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 1643.2,
-      "chg_pct": 0.5,
-      "vol_x": 3.11,
-      "turnover_cr": 15.23
-    }
-  ],
+  "new_footprints": [],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
