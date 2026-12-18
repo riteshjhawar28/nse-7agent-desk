@@ -1,8 +1,69 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-17 09:35 IST",
-  "new_deals": [],
-  "new_footprints": [],
+  "timestamp": "2026-12-18 04:29 IST",
+  "new_deals": [
+    {
+      "symbol": "LENSKART",
+      "side": "BUY",
+      "val_cr": 901.54,
+      "px": 710.0,
+      "client": "Institutional Block"
+    },
+    {
+      "symbol": "SAMBHV",
+      "side": "BUY",
+      "val_cr": 27.6,
+      "px": 184.0,
+      "client": "Institutional Block"
+    }
+  ],
+  "new_footprints": [
+    {
+      "key": "BSE_2026-12-18 09:45",
+      "symbol": "BSE",
+      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
+      "ltp": 4171.5,
+      "chg_pct": 1.41,
+      "vol_x": 3.76,
+      "turnover_cr": 451.17
+    },
+    {
+      "key": "SUNPHARMA_2026-12-18 09:45",
+      "symbol": "SUNPHARMA",
+      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
+      "ltp": 2116.7,
+      "chg_pct": 1.15,
+      "vol_x": 3.68,
+      "turnover_cr": 103.23
+    },
+    {
+      "key": "HAL_2026-12-18 09:45",
+      "symbol": "HAL",
+      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
+      "ltp": 5442.0,
+      "chg_pct": 0.81,
+      "vol_x": 5.28,
+      "turnover_cr": 51.51
+    },
+    {
+      "key": "TRENT_2026-12-18 09:45",
+      "symbol": "TRENT",
+      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
+      "ltp": 3191.0,
+      "chg_pct": 0.77,
+      "vol_x": 2.58,
+      "turnover_cr": 32.1
+    },
+    {
+      "key": "BDL_2026-12-18 09:45",
+      "symbol": "BDL",
+      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
+      "ltp": 1119.0,
+      "chg_pct": 0.82,
+      "vol_x": 2.91,
+      "turnover_cr": 10.13
+    }
+  ],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
