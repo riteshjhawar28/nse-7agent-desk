@@ -1,54 +1,8 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-21 04:44 IST",
+  "timestamp": "2026-12-21 05:30 IST",
   "new_deals": [],
-  "new_footprints": [
-    {
-      "key": "DATAPATTNS_2026-12-21 10:00",
-      "symbol": "DATAPATTNS",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 5278.5,
-      "chg_pct": 1.86,
-      "vol_x": 5.75,
-      "turnover_cr": 142.81
-    },
-    {
-      "key": "ASHOKLEY_2026-12-21 10:00",
-      "symbol": "ASHOKLEY",
-      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
-      "ltp": 145.33,
-      "chg_pct": -0.47,
-      "vol_x": 6.58,
-      "turnover_cr": 57.0
-    },
-    {
-      "key": "JIOFIN_2026-12-21 10:00",
-      "symbol": "JIOFIN",
-      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
-      "ltp": 207.37,
-      "chg_pct": -0.49,
-      "vol_x": 2.66,
-      "turnover_cr": 24.76
-    },
-    {
-      "key": "HDFCAMC_2026-12-21 10:00",
-      "symbol": "HDFCAMC",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 2736.0,
-      "chg_pct": 0.5,
-      "vol_x": 4.47,
-      "turnover_cr": 20.24
-    },
-    {
-      "key": "ACUTAAS_2026-12-21 10:00",
-      "symbol": "ACUTAAS",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 4319.1,
-      "chg_pct": 1.24,
-      "vol_x": 2.51,
-      "turnover_cr": 17.11
-    }
-  ],
+  "new_footprints": [],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
