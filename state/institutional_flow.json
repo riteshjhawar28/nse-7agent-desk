@@ -1,27 +1,8 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-22 06:14 IST",
+  "timestamp": "2026-12-22 07:32 IST",
   "new_deals": [],
-  "new_footprints": [
-    {
-      "key": "SBICARD_2026-12-22 11:30",
-      "symbol": "SBICARD",
-      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
-      "ltp": 535.3,
-      "chg_pct": -0.48,
-      "vol_x": 4.13,
-      "turnover_cr": 12.26
-    },
-    {
-      "key": "OIL_2026-12-22 11:30",
-      "symbol": "OIL",
-      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
-      "ltp": 415.15,
-      "chg_pct": -0.5,
-      "vol_x": 3.42,
-      "turnover_cr": 10.49
-    }
-  ],
+  "new_footprints": [],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
