@@ -1,24 +1,25 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-22 05:22 IST",
-  "new_deals": [
-    {
-      "symbol": "SYRMA",
-      "side": "BUY",
-      "val_cr": 710.64,
-      "px": 1614.0,
-      "client": "Institutional Block"
-    }
-  ],
+  "timestamp": "2026-12-22 06:14 IST",
+  "new_deals": [],
   "new_footprints": [
     {
-      "key": "HINDZINC_2026-12-22 10:45",
-      "symbol": "HINDZINC",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 531.05,
-      "chg_pct": 0.5,
-      "vol_x": 2.59,
-      "turnover_cr": 11.85
+      "key": "SBICARD_2026-12-22 11:30",
+      "symbol": "SBICARD",
+      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
+      "ltp": 535.3,
+      "chg_pct": -0.48,
+      "vol_x": 4.13,
+      "turnover_cr": 12.26
+    },
+    {
+      "key": "OIL_2026-12-22 11:30",
+      "symbol": "OIL",
+      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
+      "ltp": 415.15,
+      "chg_pct": -0.5,
+      "vol_x": 3.42,
+      "turnover_cr": 10.49
     }
   ],
   "nifty_pcr": "Closed/NA",
