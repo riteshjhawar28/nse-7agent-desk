@@ -1,72 +1,8 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-21 09:57 IST",
+  "timestamp": "2026-12-22 04:33 IST",
   "new_deals": [],
-  "new_footprints": [
-    {
-      "key": "PATANJALI_2026-12-21 15:15",
-      "symbol": "PATANJALI",
-      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
-      "ltp": 304.2,
-      "chg_pct": -0.54,
-      "vol_x": 5.14,
-      "turnover_cr": 81.76
-    },
-    {
-      "key": "DRREDDY_2026-12-21 15:15",
-      "symbol": "DRREDDY",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 1324.4,
-      "chg_pct": 0.71,
-      "vol_x": 3.36,
-      "turnover_cr": 69.08
-    },
-    {
-      "key": "DATAPATTNS_2026-12-21 15:15",
-      "symbol": "DATAPATTNS",
-      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
-      "ltp": 5192.3,
-      "chg_pct": -0.64,
-      "vol_x": 3.18,
-      "turnover_cr": 46.09
-    },
-    {
-      "key": "FORCEMOT_2026-12-21 15:15",
-      "symbol": "FORCEMOT",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 26130.0,
-      "chg_pct": 0.77,
-      "vol_x": 3.99,
-      "turnover_cr": 43.05
-    },
-    {
-      "key": "PREMIERENE_2026-12-21 15:15",
-      "symbol": "PREMIERENE",
-      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
-      "ltp": 692.75,
-      "chg_pct": -0.9,
-      "vol_x": 4.35,
-      "turnover_cr": 25.61
-    },
-    {
-      "key": "INDIANB_2026-12-21 15:15",
-      "symbol": "INDIANB",
-      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
-      "ltp": 874.95,
-      "chg_pct": -0.47,
-      "vol_x": 4.82,
-      "turnover_cr": 25.23
-    },
-    {
-      "key": "SAIL_2026-12-21 15:15",
-      "symbol": "SAIL",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 153.21,
-      "chg_pct": 0.55,
-      "vol_x": 3.48,
-      "turnover_cr": 21.09
-    }
-  ],
+  "new_footprints": [],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
