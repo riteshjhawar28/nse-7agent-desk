@@ -1,8 +1,27 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-22 08:30 IST",
+  "timestamp": "2026-12-22 09:22 IST",
   "new_deals": [],
-  "new_footprints": [],
+  "new_footprints": [
+    {
+      "key": "CUB_2026-12-22 14:45",
+      "symbol": "CUB",
+      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
+      "ltp": 193.66,
+      "chg_pct": 0.92,
+      "vol_x": 2.65,
+      "turnover_cr": 17.28
+    },
+    {
+      "key": "CUMMINSIND_2026-12-22 14:45",
+      "symbol": "CUMMINSIND",
+      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
+      "ltp": 4257.5,
+      "chg_pct": 0.45,
+      "vol_x": 3.33,
+      "turnover_cr": 12.3
+    }
+  ],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
