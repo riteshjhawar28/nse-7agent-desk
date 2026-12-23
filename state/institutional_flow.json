@@ -1,29 +1,7 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-23 04:35 IST",
-  "new_deals": [
-    {
-      "symbol": "NETWORK18",
-      "side": "BUY",
-      "val_cr": 1779.31,
-      "px": 22.65,
-      "client": "Institutional Block"
-    },
-    {
-      "symbol": "RPEL",
-      "side": "BUY",
-      "val_cr": 255.0,
-      "px": 1720.0,
-      "client": "Institutional Block"
-    },
-    {
-      "symbol": "DALMIASUG",
-      "side": "BUY",
-      "val_cr": 174.98,
-      "px": 523.9,
-      "client": "Institutional Block"
-    }
-  ],
+  "timestamp": "2026-12-23 05:21 IST",
+  "new_deals": [],
   "new_footprints": [],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
