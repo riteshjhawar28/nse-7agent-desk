@@ -1,8 +1,36 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-23 05:21 IST",
+  "timestamp": "2026-12-23 06:12 IST",
   "new_deals": [],
-  "new_footprints": [],
+  "new_footprints": [
+    {
+      "key": "AUBANK_2026-12-23 11:30",
+      "symbol": "AUBANK",
+      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
+      "ltp": 942.6,
+      "chg_pct": 0.53,
+      "vol_x": 4.33,
+      "turnover_cr": 27.71
+    },
+    {
+      "key": "MAXHEALTH_2026-12-23 11:30",
+      "symbol": "MAXHEALTH",
+      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
+      "ltp": 1109.9,
+      "chg_pct": -0.6,
+      "vol_x": 5.08,
+      "turnover_cr": 24.53
+    },
+    {
+      "key": "IDFCFIRSTB_2026-12-23 11:30",
+      "symbol": "IDFCFIRSTB",
+      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
+      "ltp": 81.18,
+      "chg_pct": 1.37,
+      "vol_x": 2.57,
+      "turnover_cr": 12.53
+    }
+  ],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
