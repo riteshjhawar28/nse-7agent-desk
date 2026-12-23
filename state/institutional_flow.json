@@ -1,34 +1,25 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-23 06:12 IST",
+  "timestamp": "2026-12-23 07:30 IST",
   "new_deals": [],
   "new_footprints": [
     {
-      "key": "AUBANK_2026-12-23 11:30",
-      "symbol": "AUBANK",
+      "key": "ASIANPAINT_2026-12-23 12:45",
+      "symbol": "ASIANPAINT",
       "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 942.6,
-      "chg_pct": 0.53,
-      "vol_x": 4.33,
-      "turnover_cr": 27.71
+      "ltp": 2510.2,
+      "chg_pct": 1.21,
+      "vol_x": 11.68,
+      "turnover_cr": 67.96
     },
     {
-      "key": "MAXHEALTH_2026-12-23 11:30",
-      "symbol": "MAXHEALTH",
-      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
-      "ltp": 1109.9,
-      "chg_pct": -0.6,
-      "vol_x": 5.08,
-      "turnover_cr": 24.53
-    },
-    {
-      "key": "IDFCFIRSTB_2026-12-23 11:30",
-      "symbol": "IDFCFIRSTB",
+      "key": "FORTIS_2026-12-23 12:45",
+      "symbol": "FORTIS",
       "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 81.18,
-      "chg_pct": 1.37,
-      "vol_x": 2.57,
-      "turnover_cr": 12.53
+      "ltp": 906.2,
+      "chg_pct": 0.6,
+      "vol_x": 3.71,
+      "turnover_cr": 10.03
     }
   ],
   "nifty_pcr": "Closed/NA",
