@@ -1,27 +1,8 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-23 07:30 IST",
+  "timestamp": "2026-12-23 08:30 IST",
   "new_deals": [],
-  "new_footprints": [
-    {
-      "key": "ASIANPAINT_2026-12-23 12:45",
-      "symbol": "ASIANPAINT",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 2510.2,
-      "chg_pct": 1.21,
-      "vol_x": 11.68,
-      "turnover_cr": 67.96
-    },
-    {
-      "key": "FORTIS_2026-12-23 12:45",
-      "symbol": "FORTIS",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 906.2,
-      "chg_pct": 0.6,
-      "vol_x": 3.71,
-      "turnover_cr": 10.03
-    }
-  ],
+  "new_footprints": [],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
