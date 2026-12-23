@@ -1,27 +1,30 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-22 09:22 IST",
-  "new_deals": [],
-  "new_footprints": [
+  "timestamp": "2026-12-23 04:35 IST",
+  "new_deals": [
     {
-      "key": "CUB_2026-12-22 14:45",
-      "symbol": "CUB",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 193.66,
-      "chg_pct": 0.92,
-      "vol_x": 2.65,
-      "turnover_cr": 17.28
+      "symbol": "NETWORK18",
+      "side": "BUY",
+      "val_cr": 1779.31,
+      "px": 22.65,
+      "client": "Institutional Block"
     },
     {
-      "key": "CUMMINSIND_2026-12-22 14:45",
-      "symbol": "CUMMINSIND",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 4257.5,
-      "chg_pct": 0.45,
-      "vol_x": 3.33,
-      "turnover_cr": 12.3
+      "symbol": "RPEL",
+      "side": "BUY",
+      "val_cr": 255.0,
+      "px": 1720.0,
+      "client": "Institutional Block"
+    },
+    {
+      "symbol": "DALMIASUG",
+      "side": "BUY",
+      "val_cr": 174.98,
+      "px": 523.9,
+      "client": "Institutional Block"
     }
   ],
+  "new_footprints": [],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
