@@ -1,8 +1,70 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-24 08:36 IST",
-  "new_deals": [],
-  "new_footprints": [],
+  "timestamp": "2026-12-24 09:30 IST",
+  "new_deals": [
+    {
+      "symbol": "DIVISLAB",
+      "side": "BUY",
+      "val_cr": 87.67,
+      "px": 12888.0,
+      "client": "Institutional Block"
+    },
+    {
+      "symbol": "ZOTA",
+      "side": "BUY",
+      "val_cr": 67.15,
+      "px": 1371.6,
+      "client": "Institutional Block"
+    },
+    {
+      "symbol": "TITAN",
+      "side": "BUY",
+      "val_cr": 52.31,
+      "px": 4802.9,
+      "client": "Institutional Block"
+    },
+    {
+      "symbol": "RELIANCE",
+      "side": "BUY",
+      "val_cr": 41.37,
+      "px": 1225.2,
+      "client": "Institutional Block"
+    },
+    {
+      "symbol": "M&MFIN",
+      "side": "BUY",
+      "val_cr": 32.35,
+      "px": 254.05,
+      "client": "Institutional Block"
+    },
+    {
+      "symbol": "DMART",
+      "side": "BUY",
+      "val_cr": 31.2,
+      "px": 3414.0,
+      "client": "Institutional Block"
+    }
+  ],
+  "new_footprints": [
+    {
+      "key": "MPHASIS_2026-12-24 14:45",
+      "symbol": "MPHASIS",
+      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
+      "ltp": 2270.6,
+      "chg_pct": -0.57,
+      "vol_x": 15.54,
+      "turnover_cr": 42.69
+    },
+    {
+      "key": "ADANIGREEN_2026-12-24 14:45",
+      "symbol": "ADANIGREEN",
+      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
+      "ltp": 1075.2,
+      "chg_pct": 1.05,
+      "vol_x": 3.98,
+      "turnover_cr": 40.41
+    }
+  ],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
