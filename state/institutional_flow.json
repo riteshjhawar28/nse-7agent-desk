@@ -1,18 +1,8 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-24 05:23 IST",
+  "timestamp": "2026-12-24 06:16 IST",
   "new_deals": [],
-  "new_footprints": [
-    {
-      "key": "INOXWIND_2026-12-24 10:45",
-      "symbol": "INOXWIND",
-      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
-      "ltp": 51.98,
-      "chg_pct": -1.31,
-      "vol_x": 2.65,
-      "turnover_cr": 17.44
-    }
-  ],
+  "new_footprints": [],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
