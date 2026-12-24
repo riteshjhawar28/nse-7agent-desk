@@ -1,16 +1,16 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-23 09:24 IST",
+  "timestamp": "2026-12-24 04:37 IST",
   "new_deals": [],
   "new_footprints": [
     {
-      "key": "DABUR_2026-12-23 14:45",
-      "symbol": "DABUR",
+      "key": "LICHSGFIN_2026-12-24 10:00",
+      "symbol": "LICHSGFIN",
       "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 383.85,
-      "chg_pct": 0.89,
-      "vol_x": 7.62,
-      "turnover_cr": 13.72
+      "ltp": 551.95,
+      "chg_pct": 0.79,
+      "vol_x": 4.75,
+      "turnover_cr": 18.14
     }
   ],
   "nifty_pcr": "Closed/NA",
