@@ -1,6 +1,6 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-24 09:30 IST",
+  "timestamp": "2026-12-25 04:38 IST",
   "new_deals": [
     {
       "symbol": "DIVISLAB",
@@ -47,22 +47,49 @@
   ],
   "new_footprints": [
     {
-      "key": "MPHASIS_2026-12-24 14:45",
-      "symbol": "MPHASIS",
+      "key": "INDUSINDBK_2026-12-24 15:15",
+      "symbol": "INDUSINDBK",
       "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
-      "ltp": 2270.6,
-      "chg_pct": -0.57,
-      "vol_x": 15.54,
-      "turnover_cr": 42.69
+      "ltp": 1010.95,
+      "chg_pct": -0.45,
+      "vol_x": 2.76,
+      "turnover_cr": 52.37
     },
     {
-      "key": "ADANIGREEN_2026-12-24 14:45",
-      "symbol": "ADANIGREEN",
+      "key": "DATAPATTNS_2026-12-24 15:15",
+      "symbol": "DATAPATTNS",
+      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
+      "ltp": 5213.7,
+      "chg_pct": -0.62,
+      "vol_x": 3.63,
+      "turnover_cr": 41.57
+    },
+    {
+      "key": "PFC_2026-12-24 15:15",
+      "symbol": "PFC",
       "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 1075.2,
-      "chg_pct": 1.05,
-      "vol_x": 3.98,
-      "turnover_cr": 40.41
+      "ltp": 305.4,
+      "chg_pct": 0.68,
+      "vol_x": 6.41,
+      "turnover_cr": 28.94
+    },
+    {
+      "key": "LUPIN_2026-12-24 15:15",
+      "symbol": "LUPIN",
+      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
+      "ltp": 2117.3,
+      "chg_pct": -0.47,
+      "vol_x": 2.62,
+      "turnover_cr": 21.69
+    },
+    {
+      "key": "MANAPPURAM_2026-12-24 15:15",
+      "symbol": "MANAPPURAM",
+      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
+      "ltp": 260.4,
+      "chg_pct": -0.57,
+      "vol_x": 3.07,
+      "turnover_cr": 15.11
     }
   ],
   "nifty_pcr": "Closed/NA",
