@@ -1,15 +1,7 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-25 05:26 IST",
-  "new_deals": [
-    {
-      "symbol": "DMART",
-      "side": "BUY",
-      "val_cr": 31.2,
-      "px": 3414.0,
-      "client": "Institutional Block"
-    }
-  ],
+  "timestamp": "2026-12-25 06:21 IST",
+  "new_deals": [],
   "new_footprints": [],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
