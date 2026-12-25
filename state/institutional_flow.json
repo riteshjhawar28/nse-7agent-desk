@@ -1,42 +1,7 @@
 {
   "mode": "LIVE_CLOUD",
-  "timestamp": "2026-12-25 04:38 IST",
+  "timestamp": "2026-12-25 05:26 IST",
   "new_deals": [
-    {
-      "symbol": "DIVISLAB",
-      "side": "BUY",
-      "val_cr": 87.67,
-      "px": 12888.0,
-      "client": "Institutional Block"
-    },
-    {
-      "symbol": "ZOTA",
-      "side": "BUY",
-      "val_cr": 67.15,
-      "px": 1371.6,
-      "client": "Institutional Block"
-    },
-    {
-      "symbol": "TITAN",
-      "side": "BUY",
-      "val_cr": 52.31,
-      "px": 4802.9,
-      "client": "Institutional Block"
-    },
-    {
-      "symbol": "RELIANCE",
-      "side": "BUY",
-      "val_cr": 41.37,
-      "px": 1225.2,
-      "client": "Institutional Block"
-    },
-    {
-      "symbol": "M&MFIN",
-      "side": "BUY",
-      "val_cr": 32.35,
-      "px": 254.05,
-      "client": "Institutional Block"
-    },
     {
       "symbol": "DMART",
       "side": "BUY",
@@ -45,53 +10,7 @@
       "client": "Institutional Block"
     }
   ],
-  "new_footprints": [
-    {
-      "key": "INDUSINDBK_2026-12-24 15:15",
-      "symbol": "INDUSINDBK",
-      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
-      "ltp": 1010.95,
-      "chg_pct": -0.45,
-      "vol_x": 2.76,
-      "turnover_cr": 52.37
-    },
-    {
-      "key": "DATAPATTNS_2026-12-24 15:15",
-      "symbol": "DATAPATTNS",
-      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
-      "ltp": 5213.7,
-      "chg_pct": -0.62,
-      "vol_x": 3.63,
-      "turnover_cr": 41.57
-    },
-    {
-      "key": "PFC_2026-12-24 15:15",
-      "symbol": "PFC",
-      "action": "INSTITUTIONAL ACCUMULATION (BUY)",
-      "ltp": 305.4,
-      "chg_pct": 0.68,
-      "vol_x": 6.41,
-      "turnover_cr": 28.94
-    },
-    {
-      "key": "LUPIN_2026-12-24 15:15",
-      "symbol": "LUPIN",
-      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
-      "ltp": 2117.3,
-      "chg_pct": -0.47,
-      "vol_x": 2.62,
-      "turnover_cr": 21.69
-    },
-    {
-      "key": "MANAPPURAM_2026-12-24 15:15",
-      "symbol": "MANAPPURAM",
-      "action": "INSTITUTIONAL DISTRIBUTION (SELL)",
-      "ltp": 260.4,
-      "chg_pct": -0.57,
-      "vol_x": 3.07,
-      "turnover_cr": 15.11
-    }
-  ],
+  "new_footprints": [],
   "nifty_pcr": "Closed/NA",
   "banknifty_pcr": "Closed/NA",
   "eod_fii_dii": {}
